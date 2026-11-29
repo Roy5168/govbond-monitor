@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!--__CSP__-->
-<title>台灣公債買賣斷市場觀測 V1.3.5</title>
+<title>台灣公債買賣斷市場觀測 V1.3.6</title>
 <style>
 /* ── 設計語彙：量化交易終端 ──────────────────────────────
    深色網格底、冷光章節色、等寬數字；資料是主角，介面以細線與微光界定層次。 */
@@ -559,7 +559,7 @@ body.printing .hint{background:none;padding:0}
     </div>
     <div class="sub" id="tenorRangeInfo" style="margin-top:8px;color:var(--ink2)"></div>
     <div class="sub" id="tenorCoverage" style="margin-top:2px"></div>
-    <div class="sub">「剩餘年限區間」＝把當天落在該區間（2年 1.50–2.90、5年 4.50–5.90、10年 9.50–10.90、20年 19.50–20.90、30年 29.50–30.90）的成交以面額加權；同一檔券會隨到期日推移而換組，剛卸任的指標券也可能剛好落在區間外。「現行指標券」＝直接追當天各天期的指標券本身，是 on-the-run 序列，換券時會出現跳動。兩種都是無成交日不連線。</div>
+    <div class="sub">「剩餘年限區間」＝把當天落在該區間（2年 1.50–2.90、5年 4.50–5.90、10年 9.50–10.90、20年 19.50–20.90、30年 29.50–30.90）的成交以面額加權；同一檔券會隨到期日推移而換組，剛卸任的指標券也可能剛好落在區間外。「現行指標券」＝直接追當天各天期的指標券本身，是 on-the-run 序列，換券時會出現跳動。兩種都只在有成交的日子畫點；連續 3 個以上交易日無成交才斷線，只空 1～2 天仍會連起來。</div>
     <div class="legend" id="tenorLegend"></div>
     <div class="chart" id="tenorChart"></div>
   </div>
@@ -640,7 +640,7 @@ body.printing .hint{background:none;padding:0}
         </span>
       </div>
       <div class="hmwrap"><div class="chart" id="hmChart"></div></div>
-      <div class="hint">列標的剩餘年限是該券<b>最近一次成交當日</b>的值，久沒成交的券會偏舊（偏長）；當日成交明細與參考曲線用的則是當天的剩餘年限。整列幾乎空白的券，就是幾乎沒有次級市場成交的券；點選方格可跳到該券。方格需要滑鼠操作，左側「冷門券（非指標券）清單」是同一批券的鍵盤入口（Tab 聚焦、Enter 進入個券檢視）。</div>
+      <div class="hint">列標的剩餘年限是該券<b>最近一次成交當日</b>的值，久沒成交的券會偏舊（偏長）；當日成交明細與參考曲線用的則是當天的剩餘年限。整列幾乎空白的券，就是幾乎沒有次級市場成交的券；點選方格可跳到該券。方格需要滑鼠操作，上方「冷門券（非指標券）清單」與「現行指標券」表是鍵盤入口（Tab 聚焦、Enter 進入個券檢視），其他券可到個券檢視搜尋券號。</div>
     </div>
   </div>
   <div class="card">
@@ -806,9 +806,10 @@ body.printing .hint{background:none;padding:0}
 /* ── 版本控管 ───────────────────────────────────────────
    每次改程式：調 APP_VERSION（功能、計算方式或資料格式變動進第二位，僅文字或外觀調整加第三位）、
    改 APP_DATE、在 CHANGELOG 最前面加一筆、<title> 同步，並另存 versions/template_<版號>.html。 */
-const APP_VERSION = 'V1.3.5';
-const APP_DATE = '2026-11-20';
+const APP_VERSION = 'V1.3.6';
+const APP_DATE = '2026-11-29';
 const CHANGELOG = [
+  ['V1.3.6','2026-11-29','修正（撰寫使用手冊時發現）：從其他分頁點券跳到個券檢視時先清空搜尋框，避免被殘留的搜尋文字過濾成別檔券；個券下拉選單與發行日欄改以日期判斷是否已發行——已發行就不再標「（推估）」，券號帶 R 的發行前交易代號在本券已發行後也不再標「尚未發行」；熱區圖提示改為「上方」清單；天期走勢說明更正為剩餘不到 1.5 年不在區間內、連續 3 個以上交易日無成交才斷線。'],
   ['V1.3.5','2026-11-20','冷門券雷達：「冷門券（非指標券）清單」與「成交熱區圖」改為上下排列；熱區圖改為整頁寬，格寬依畫面寬度自動縮放，整段期間一次看完（太窄才左右捲動），高度上限放寬為畫面的 75%。'],
   ['V1.3.4','2026-11-16','畫面字級再放大並設下限：任何文字不小於 13px（表格欄名、KPI 標籤、券別標籤、圖表座標與熱區圖券號），表格內容 16px、說明與提示 14px；圖表整張等比放大約 1.25 倍；灰色說明字加深到對比 4.5:1 以上；右上角新增「字級：標準／大／特大」切換（瀏覽器記住選擇）；側欄隨字級加寬。週報列印版不變。'],
   ['V1.3.3','2026-11-05','容錯強化：xlsx 實體改為單次解碼（避免 &#38;amp; 被多解一層）、zip 中央目錄檢查每筆長度、CSV 欄位含單獨 CR 也加引號；一般版在程式啟動時再移除一次管理分頁與匯出按鈕（build 已移除，這是第二道保險）。'],
@@ -937,11 +938,12 @@ const kindRank = (bi,di=ND-1) => isBench(bi,di) ? 0 : isWI(bi,di) ? 1 : 2;
 const tenorLabel = bi => BONDS[bi].t!=null ? BONDS[bi].t+'年期' : '—';
 /* 發行日：已發行就直接顯示日期，不再標「推估」（來源仍可在「資料說明與檢核」與 CSV 查到）；
    只有還沒發行的券才標，因為那時的日期本來就是預計值。 */
+const notIssued = (bi,di=ND-1) => { const b=BONDS[bi]; return !!(b.iss && DATES[di] && b.iss > DATES[di]); };
 const issCell = (bi,di=ND-1) => {
   const b=BONDS[bi];
   if(!b.iss) return '—';
   const est = b.src!=='off';
-  if(isWI(bi,di))
+  if(notIssued(bi,di))
     return `<span title="${est?'推估的預計發行日':'官方公告發行日'}">${esc(b.iss)}</span>`
       + ` <span class="chip wi">${est?'預計發行':'尚未發行'}</span>`;
   return `<span title="${est?'發行日為推估值（官方標售表未收錄此期），該券已發行':'官方標售表發行日'}">`
@@ -1450,7 +1452,7 @@ function renderTenor(){
     `此分組涵蓋所選期間成交面額的 <b>${total?(covered/total*100).toFixed(0):0}%</b>`
     + `（${fmt(covered,0)} / ${fmt(total,0)} 億）`
     + (S.tenorMode==='band'
-        ? '——其餘落在區間外（台債成交高度集中在剩餘 0–2 年，那段不在任何一個天期區間內）。'
+        ? '——其餘落在區間外（台債成交大多集中在短天期，剩餘不到 1.5 年的成交不在任何一個天期區間內）。'
         : '——只計指標券本身的成交，非指標券不納入。');
   if(!ser.length){
     document.getElementById('tenorLegend').innerHTML='';
@@ -1529,12 +1531,13 @@ function bondOptions(q=''){
       if(x!==y) return (y?y:'0000').localeCompare(x?x:'0000');
       return c.b.c.localeCompare(a.b.c);
     });
-  sel.innerHTML=items.map(o=>`<option value="${o.i}">${esc(o.b.c)} ${esc(o.b.n)}｜發行 ${esc(o.b.iss||'—')}${o.b.src==='off'?'':'（推估）'}｜${tenorLabel(o.i)}｜剩餘 ${o.b.rem}y｜成交 ${bondDays[o.i]} 日｜${kindName(o.i)}</option>`).join('');
+  sel.innerHTML=items.map(o=>`<option value="${o.i}">${esc(o.b.c)} ${esc(o.b.n)}｜發行 ${esc(o.b.iss||'—')}${notIssued(o.i)?(o.b.src==='off'?'（尚未發行）':'（預計）'):''}｜${tenorLabel(o.i)}｜剩餘 ${o.b.rem}y｜成交 ${bondDays[o.i]} 日｜${kindName(o.i)}</option>`).join('');
   if(!items.length){ S.bond=-1; return; }
   if(!items.some(o=>o.i===S.bond)) S.bond=items[0].i;
   sel.value=S.bond;
 }
 function gotoBond(bi){
+  const q=document.getElementById('bSearch'); if(q) q.value='';   // 搜尋框殘留文字會把目標券過濾掉
   S.bond=bi; setTab('bond');
   const sel=document.getElementById('bPick');    // 原本聚焦的列已隱藏，焦點要接住
   if(sel) sel.focus({preventScroll:true});
