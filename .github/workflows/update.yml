@@ -16,7 +16,7 @@ on:
         default: ""
   push:
     branches: [main]
-    paths: ["template.html", "bonddata.py", "update.py", "build_site.py", "parse_issues.py", ".github/workflows/update.yml"]
+    paths: ["template.html", "bonddata.py", "update.py", "build_site.py", "parse_issues.py", "manual/**", ".github/workflows/update.yml"]
 
 permissions:
   contents: write
