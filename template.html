@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!--__CSP__-->
-<title>台灣公債買賣斷市場觀測 V1.3.7</title>
+<title>台灣公債買賣斷市場觀測 V1.3.8</title>
 <style>
 /* ── 設計語彙：量化交易終端 ──────────────────────────────
    深色網格底、冷光章節色、等寬數字；資料是主角，介面以細線與微光界定層次。 */
@@ -730,6 +730,7 @@ body.printing .hint{background:none;padding:0}
       <li>原始資料頁面：<a href="https://www.tpex.org.tw/zh-tw/bond/info/statistics-gb/day/ebts.html" target="_blank" rel="noreferrer">等殖成交系統</a>、<a href="https://www.tpex.org.tw/zh-tw/bond/info/statistics-gb/day/otc.html" target="_blank" rel="noreferrer">營業處所</a>。</li>
       <li>若之前勾過「記住這份資料」，只要網頁內建的資料比較新，本頁會自動改用新的。</li>
     </ul>
+    <div class="row" style="margin-top:10px"><button class="btn sm" id="adminForget">網頁管理者版：忘記這台裝置的密碼</button><span class="sub" id="adminForgetMsg"></span></div>
   </div>
   <div class="card">
     <h2>匯入資料</h2>
@@ -808,9 +809,10 @@ body.printing .hint{background:none;padding:0}
 /* ── 版本控管 ───────────────────────────────────────────
    每次改程式：調 APP_VERSION（功能、計算方式或資料格式變動進第二位，僅文字或外觀調整加第三位）、
    改 APP_DATE、在 CHANGELOG 最前面加一筆、<title> 同步，並另存 versions/template_<版號>.html。 */
-const APP_VERSION = 'V1.3.7';
-const APP_DATE = '2026-11-29';
+const APP_VERSION = 'V1.3.8';
+const APP_DATE = '2026-11-30';
 const CHANGELOG = [
+  ['V1.3.8','2026-11-30','網頁管理者版加強（比照公司債工具 V1.9 審查後的修正）：「匯出／匯入」分頁新增「網頁管理者版：忘記這台裝置的密碼」按鈕，按下後清除這台裝置記住的解密金鑰，其他已解鎖的分頁重新整理後也要重新輸入密碼（本機 HTML 檔不顯示）；密碼頁在瀏覽器封鎖網站資料時仍可輸入密碼、存下的金鑰損毀時改回密碼畫面而不是空白、自動解鎖進行中不接受重複送出；產生網站時若管理者密碼少於 12 字會提出警告。'],
   ['V1.3.7','2026-11-29','報頭右上角新增「使用手冊」連結（新分頁開啟網站上的互動式使用手冊 /manual/）。'],
   ['V1.3.6','2026-11-29','修正（撰寫使用手冊時發現）：從其他分頁點券跳到個券檢視時先清空搜尋框，避免被殘留的搜尋文字過濾成別檔券；個券下拉選單與發行日欄改以日期判斷是否已發行——已發行就不再標「（推估）」，券號帶 R 的發行前交易代號在本券已發行後也不再標「尚未發行」；熱區圖提示改為「上方」清單；天期走勢說明更正為剩餘不到 1.5 年不在區間內、連續 3 個以上交易日無成交才斷線。'],
   ['V1.3.5','2026-11-20','冷門券雷達：「冷門券（非指標券）清單」與「成交熱區圖」改為上下排列；熱區圖改為整頁寬，格寬依畫面寬度自動縮放，整段期間一次看完（太窄才左右捲動），高度上限放寬為畫面的 75%。'],
@@ -2867,6 +2869,14 @@ function init(){
     render();
   };
   if(ADMIN){
+    /* 網頁管理者版勾過「在這台裝置記住」時，清掉存下的解密金鑰（包裝頁 build_site.py 的 govbond.admin.key） */
+    const af=document.getElementById('adminForget');
+    if(location.protocol==='file:') af.parentElement.style.display='none';   // 本機檔與網站不同源，這顆鈕只對網頁管理者版有效
+    af.onclick=()=>{
+      ['localStorage','sessionStorage'].forEach(n=>{ try{ window[n].removeItem('govbond.admin.key'); }catch(e){} });
+      try{ localStorage.setItem('govbond.admin.revoked', String(Date.now())); }catch(e){}   // 其他已解鎖分頁的 sessionStorage 金鑰也作廢（包裝頁比對解鎖時間）
+      document.getElementById('adminForgetMsg').textContent='已清除；下次開啟管理者版需重新輸入密碼。';
+    };
     const fi=document.getElementById('impFile');
     document.getElementById('impBtn').onclick=()=>fi.click();
     fi.onchange=e=>{ if(e.target.files[0]) importFile(e.target.files[0]); fi.value=''; };
