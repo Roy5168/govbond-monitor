@@ -13,9 +13,12 @@
 期別對照券號：A ＋ 民國年後兩碼 ＋ 類別（甲=1、乙=2）＋ 序號兩碼，例如 115甲8 → A15108。
 期別前的 ※ 是增額發行（不改首次發行日，只記最近一次增額）；Δ／△ 是可分割公債。
 
-開放資料 CSV 偶有誤植（2026-12-01 查到：115甲9 寫 10/27、實為 10/23；115甲10 把標售日 11/4
-寫成發行日、實為 11/9），所以另用央行「公債開標結果」新聞稿（RSS 可回溯約兩年）逐期核對，
-兩者不同時以新聞稿為準。新聞稿解析結果快取在 data/issue_press.csv，每次只抓新出現的幾篇。
+開放資料 CSV 偶有誤植（2026-12-01 查到：115甲10 把標售日 11/4 寫成發行日、實為 11/9），
+所以另用央行「公債開標結果」新聞稿（RSS 可回溯約兩年）逐期核對，兩者不同時以新聞稿為準。
+開標結果新聞稿寫的是「原訂」發行日：遇颱風等天災停止上班時，央行會在電子公布欄另發
+「「115甲9期」公債順延至115年10月27日發行」這類公告，後發的順延公告優先（115甲9 原訂 10/23、
+實際 10/27 發行）。兩種公告的解析結果都快取在 data/issue_press.csv（順延公告的 orig 欄為原訂日），
+每次只抓新出現的幾篇。
 """
 from __future__ import annotations
 
@@ -37,6 +40,10 @@ PRESS_RSS = "https://www.cbc.gov.tw/tw/rss-302-1.xml"
 PRESS_CACHE = HERE / "data" / "issue_press.csv"
 PRESS_TITLE = re.compile(r"(增額發行)?\s*(\d{2,3})年(甲|乙)類第(\d{1,2})期.*公債開標結果")
 PRESS_ISSUE = re.compile(r"發行日期[：:]\s*(\d{2,3})\s*年\s*(\d{1,2})\s*月\s*(\d{1,2})\s*日")
+BOARD_RSS = "https://www.cbc.gov.tw/tw/rss-459-1.xml"            # 電子公布欄：發行日順延公告
+BOARD_TITLE = re.compile(r"「(\d{2,3})(甲|乙)(\d{1,2})期」.*公債.*順延")
+BOARD_SHIFT = re.compile(r"原訂\s*(\d{2,3})\s*年\s*(\d{1,2})\s*月\s*(\d{1,2})\s*日\s*發行.*?"
+                         r"順延至\s*(\d{2,3})\s*年\s*(\d{1,2})\s*月\s*(\d{1,2})\s*日\s*發行")
 UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/124.0 Safari/537.36"
 
 PERIOD = re.compile(r"^([※Δ△\s]*)(\d{2,3})([甲乙])(\d{1,2})$")
@@ -107,50 +114,84 @@ def _get(url: str, timeout=30) -> str:
         return r.read().decode("utf-8", errors="replace")
 
 
-def press_dates(quiet: bool = True) -> dict:
-    """回傳 {(期別, 是否增額): [發行日, …]}；新聞稿是開標當天發布的正式公告。
+def _items(rss: str):
+    for item in re.findall(r"<item>(.*?)</item>", rss, re.S):
+        title = re.sub(r"<!\[CDATA\[|\]\]>", "", (re.search(r"<title>(.*?)</title>", item, re.S) or [None, ""])[1]).strip()
+        link = (re.search(r"<link>(.*?)</link>", item, re.S) or [None, ""])[1].strip()
+        yield title, link
 
-    快取 data/issue_press.csv（url 為鍵），每次只抓 RSS 裡還沒解析過的開標結果。
+
+def _page_text(url: str) -> str:
+    return re.sub(r"[\s　]+", " ", re.sub(r"<[^>]+>", " ", _get(url)))
+
+
+def press_dates(quiet: bool = True) -> dict:
+    """回傳 {(期別, 是否增額): [發行日, …]}，已套用順延公告。
+
+    開標結果新聞稿（開標當天發布）寫的是原訂發行日；遇天災順延時，央行電子公布欄會另發
+    「「115甲9期」公債順延至…發行」公告（原訂 10/23 → 實際 10/27），後發的順延公告優先。
+    快取 data/issue_press.csv（url 為鍵；順延公告的 orig 欄是原訂日），每次只抓 RSS 裡還沒解析過的。
     抓不到 RSS 時只用快取，不影響主流程。
     """
     cache = {}
     if PRESS_CACHE.exists():
         with PRESS_CACHE.open(encoding="utf-8-sig") as f:
             for r in csv.DictReader(f):
+                r["orig"] = r.get("orig") or ""
                 cache[r["url"]] = r
-    try:
-        rss = _get(PRESS_RSS)
-        added = 0
-        for item in re.findall(r"<item>(.*?)</item>", rss, re.S):
-            title = re.sub(r"<!\[CDATA\[|\]\]>", "", (re.search(r"<title>(.*?)</title>", item, re.S) or [None, ""])[1]).strip()
-            link = (re.search(r"<link>(.*?)</link>", item, re.S) or [None, ""])[1].strip()
-            m = PRESS_TITLE.search(title)
-            if not m or not link or link in cache:
-                continue
-            text = re.sub(r"[\s　]+", " ", re.sub(r"<[^>]+>", " ", _get(link)))
-            d = PRESS_ISSUE.search(text)
-            if not d:
-                continue
-            cache[link] = {"period": f"{m.group(2)}{m.group(3)}{m.group(4)}",
-                           "reopen": "1" if m.group(1) else "0",
-                           "issue": iso_of(int(d.group(1)), int(d.group(2)), int(d.group(3))),
-                           "title": title, "url": link}
-            added += 1
-        if added:
-            PRESS_CACHE.parent.mkdir(parents=True, exist_ok=True)
-            with PRESS_CACHE.open("w", encoding="utf-8-sig", newline="") as f:
-                w = csv.DictWriter(f, fieldnames=["period", "reopen", "issue", "title", "url"])
-                w.writeheader()
-                for r in sorted(cache.values(), key=lambda r: (r["issue"], r["period"])):
-                    w.writerow(r)
+    added = 0
+    for rss_url, kind in ((PRESS_RSS, "result"), (BOARD_RSS, "shift")):
+        try:
+            for title, link in _items(_get(rss_url)):
+                if not link or link in cache:
+                    continue
+                if kind == "result":
+                    m = PRESS_TITLE.search(title)
+                    if not m:
+                        continue
+                    d = PRESS_ISSUE.search(_page_text(link))
+                    if not d:
+                        continue
+                    row = {"period": f"{m.group(2)}{m.group(3)}{m.group(4)}", "reopen": "1" if m.group(1) else "0",
+                           "issue": iso_of(int(d.group(1)), int(d.group(2)), int(d.group(3))), "orig": ""}
+                else:
+                    m = BOARD_TITLE.search(title)
+                    if not m:
+                        continue
+                    d = BOARD_SHIFT.search(_page_text(link))
+                    if not d:
+                        continue
+                    row = {"period": f"{m.group(1)}{m.group(2)}{m.group(3)}", "reopen": "",
+                           "issue": iso_of(int(d.group(4)), int(d.group(5)), int(d.group(6))),
+                           "orig": iso_of(int(d.group(1)), int(d.group(2)), int(d.group(3)))}
+                cache[link] = dict(row, title=title, url=link)
+                added += 1
+        except Exception as e:                   # noqa: BLE001 - 核對來源失敗不能擋住更新
             if not quiet:
-                print(f"開標結果新聞稿：新增 {added} 篇（快取共 {len(cache)} 篇）")
-    except Exception as e:                       # noqa: BLE001 - 核對來源失敗不能擋住更新
+                print(f"{'開標結果新聞稿' if kind == 'result' else '電子公布欄順延公告'}抓取失敗（{e}），沿用快取")
+    if added:
+        PRESS_CACHE.parent.mkdir(parents=True, exist_ok=True)
+        with PRESS_CACHE.open("w", encoding="utf-8-sig", newline="") as f:
+            w = csv.DictWriter(f, fieldnames=["period", "reopen", "issue", "title", "url", "orig"])
+            w.writeheader()
+            for r in sorted(cache.values(), key=lambda r: (r["issue"], r["period"], r["orig"])):
+                w.writerow({k: r.get(k, "") for k in w.fieldnames})
         if not quiet:
-            print(f"開標結果新聞稿抓取失敗（{e}），沿用快取 {len(cache)} 篇")
+            print(f"開標結果／順延公告：新增 {added} 篇（快取共 {len(cache)} 篇）")
     out: dict = {}
+    shifts: dict = {}
     for r in cache.values():
-        out.setdefault((r["period"], r["reopen"] == "1"), []).append(r["issue"])
+        if r["orig"]:
+            shifts[(r["period"], r["orig"])] = r["issue"]
+        else:
+            out.setdefault((r["period"], r["reopen"] == "1"), []).append(r["issue"])
+    for (period, _), days in out.items():          # 順延公告優先；連續順延也一路套到底
+        for i, d in enumerate(days):
+            seen = set()
+            while (period, d) in shifts and d not in seen:
+                seen.add(d)
+                d = shifts[(period, d)]
+            days[i] = d
     return out
 
 
