@@ -12,6 +12,10 @@
 
 期別對照券號：A ＋ 民國年後兩碼 ＋ 類別（甲=1、乙=2）＋ 序號兩碼，例如 115甲8 → A15108。
 期別前的 ※ 是增額發行（不改首次發行日，只記最近一次增額）；Δ／△ 是可分割公債。
+
+開放資料 CSV 偶有誤植（2026-12-01 查到：115甲9 寫 10/27、實為 10/23；115甲10 把標售日 11/4
+寫成發行日、實為 11/9），所以另用央行「公債開標結果」新聞稿（RSS 可回溯約兩年）逐期核對，
+兩者不同時以新聞稿為準。新聞稿解析結果快取在 data/issue_press.csv，每次只抓新出現的幾篇。
 """
 from __future__ import annotations
 
@@ -29,6 +33,10 @@ HERE = Path(__file__).resolve().parent
 OUT = HERE / "data" / "issues.csv"
 CSV_URL = ("https://www.cbc.gov.tw/public/data/OpenData/"
            "%E5%9C%8B%E5%BA%AB%E5%B1%80/%E5%82%B5%E5%88%B8%E7%A7%91/Bond-Auction-Results.csv")
+PRESS_RSS = "https://www.cbc.gov.tw/tw/rss-302-1.xml"
+PRESS_CACHE = HERE / "data" / "issue_press.csv"
+PRESS_TITLE = re.compile(r"(增額發行)?\s*(\d{2,3})年(甲|乙)類第(\d{1,2})期.*公債開標結果")
+PRESS_ISSUE = re.compile(r"發行日期[：:]\s*(\d{2,3})\s*年\s*(\d{1,2})\s*月\s*(\d{1,2})\s*日")
 UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/124.0 Safari/537.36"
 
 PERIOD = re.compile(r"^([※Δ△\s]*)(\d{2,3})([甲乙])(\d{1,2})$")
@@ -92,13 +100,84 @@ def rows_from_pdf(text: str):
                    day=iso_of(int(dy), int(dm), int(dd)), reopen="※" in mark)
 
 
+# ─────────────────── 核對：央行「公債開標結果」新聞稿 ───────────────────
+def _get(url: str, timeout=30) -> str:
+    req = urllib.request.Request(url, headers={"User-Agent": UA})
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        return r.read().decode("utf-8", errors="replace")
+
+
+def press_dates(quiet: bool = True) -> dict:
+    """回傳 {(期別, 是否增額): [發行日, …]}；新聞稿是開標當天發布的正式公告。
+
+    快取 data/issue_press.csv（url 為鍵），每次只抓 RSS 裡還沒解析過的開標結果。
+    抓不到 RSS 時只用快取，不影響主流程。
+    """
+    cache = {}
+    if PRESS_CACHE.exists():
+        with PRESS_CACHE.open(encoding="utf-8-sig") as f:
+            for r in csv.DictReader(f):
+                cache[r["url"]] = r
+    try:
+        rss = _get(PRESS_RSS)
+        added = 0
+        for item in re.findall(r"<item>(.*?)</item>", rss, re.S):
+            title = re.sub(r"<!\[CDATA\[|\]\]>", "", (re.search(r"<title>(.*?)</title>", item, re.S) or [None, ""])[1]).strip()
+            link = (re.search(r"<link>(.*?)</link>", item, re.S) or [None, ""])[1].strip()
+            m = PRESS_TITLE.search(title)
+            if not m or not link or link in cache:
+                continue
+            text = re.sub(r"[\s　]+", " ", re.sub(r"<[^>]+>", " ", _get(link)))
+            d = PRESS_ISSUE.search(text)
+            if not d:
+                continue
+            cache[link] = {"period": f"{m.group(2)}{m.group(3)}{m.group(4)}",
+                           "reopen": "1" if m.group(1) else "0",
+                           "issue": iso_of(int(d.group(1)), int(d.group(2)), int(d.group(3))),
+                           "title": title, "url": link}
+            added += 1
+        if added:
+            PRESS_CACHE.parent.mkdir(parents=True, exist_ok=True)
+            with PRESS_CACHE.open("w", encoding="utf-8-sig", newline="") as f:
+                w = csv.DictWriter(f, fieldnames=["period", "reopen", "issue", "title", "url"])
+                w.writeheader()
+                for r in sorted(cache.values(), key=lambda r: (r["issue"], r["period"])):
+                    w.writerow(r)
+            if not quiet:
+                print(f"開標結果新聞稿：新增 {added} 篇（快取共 {len(cache)} 篇）")
+    except Exception as e:                       # noqa: BLE001 - 核對來源失敗不能擋住更新
+        if not quiet:
+            print(f"開標結果新聞稿抓取失敗（{e}），沿用快取 {len(cache)} 篇")
+    out: dict = {}
+    for r in cache.values():
+        out.setdefault((r["period"], r["reopen"] == "1"), []).append(r["issue"])
+    return out
+
+
+def correct_with_press(rows, press: dict):
+    """CSV 每一列的發行日與同期同類（首次／增額）新聞稿比對；差 15 天內視為同一次發行，以新聞稿為準。"""
+    fixed = []
+    for r in rows:
+        cands = press.get((r["period"], r["reopen"]), [])
+        if cands:
+            best = min(cands, key=lambda d: abs(date.fromisoformat(d) - date.fromisoformat(r["day"])))
+            gap = abs((date.fromisoformat(best) - date.fromisoformat(r["day"])).days)
+            if 0 < gap <= 15:
+                fixed.append(f"{'※' if r['reopen'] else ''}{r['period']} {r['day']}→{best}")
+                r = dict(r, day=best, corrected=r["day"])
+        yield r
+    correct_with_press.last = fixed
+
+
 # ────────────────────────── 彙整並輸出 ──────────────────────────
 def collect(rows):
     """同一期會有首次發行與多次增額；首次發行日取最早的非增額列。"""
     issues: dict[str, dict] = {}
     for r in rows:
         e = issues.setdefault(r["code"], {"period": r["period"], "tenor": r["tenor"],
-                                          "issue": r["day"], "reopens": []})
+                                          "issue": r["day"], "reopens": [], "fix": ""})
+        if r.get("corrected"):
+            e["fix"] += f"{'增額' if r['reopen'] else '發行日'}依開標結果新聞稿更正（開放資料誤為 {r['corrected']}）；"
         if r["reopen"]:
             e["reopens"].append(r["day"])
         else:
@@ -116,7 +195,8 @@ def write(issues: dict, out: Path, source: str, updated: str):
         for code in sorted(issues):
             e = issues[code]
             w.writerow([code, e["period"], e["tenor"], e["issue"],
-                        ";".join(sorted(e["reopens"])), updated, source])
+                        ";".join(sorted(e["reopens"])), updated,
+                        source + ("；" + e["fix"].rstrip("；") if e.get("fix") else "")])
 
 
 def main(argv):
@@ -130,9 +210,11 @@ def main(argv):
         updated = iso_of(int(m.group(1)), int(m.group(2)), int(m.group(3))) if m else ""
         source = f"標售概況表 PDF（{src.name}）"
     else:
-        issues = collect(rows_from_csv(fetch_csv()))
+        issues = collect(correct_with_press(rows_from_csv(fetch_csv()), press_dates(quiet=False)))
         updated = date.today().isoformat()
         source = "中央銀行開放資料 Bond-Auction-Results.csv"
+        for x in getattr(correct_with_press, "last", []):
+            print(f"依開標結果新聞稿更正：{x}")
 
     if not issues:
         sys.exit("來源中找不到「期別＋發行日期＋年期」的資料列，格式可能改了")
@@ -152,9 +234,12 @@ def main(argv):
 def refresh(quiet: bool = True):
     """給 update.py 呼叫：抓最新官方資料，失敗就沿用現有檔案。"""
     try:
-        issues = collect(rows_from_csv(fetch_csv()))
+        issues = collect(correct_with_press(rows_from_csv(fetch_csv()), press_dates(quiet)))
         if not issues:
             raise ValueError("來源沒有可用資料列")
+        if not quiet:
+            for x in getattr(correct_with_press, "last", []):
+                print(f"依開標結果新聞稿更正：{x}")
         write(issues, OUT, "中央銀行開放資料 Bond-Auction-Results.csv", date.today().isoformat())
         if not quiet:
             print(f"官方發行資料已更新：{len(issues)} 期")

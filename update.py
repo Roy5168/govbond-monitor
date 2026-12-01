@@ -59,6 +59,7 @@ def url_for(d: date, market: str) -> str:
     return (f"{BASE}/{d:%Y}/{d:%Y%m}/{FILE_CODE[market]}.{d:%Y%m%d}-C.xls")
 
 
+RECHECK_DAYS = 14                 # 每次更新都重抓最近幾個日曆日，接住櫃買事後更正
 BIFF = b"\xd0\xcf\x11\xe0"        # 舊版 .xls 的檔頭；休市日會回傳 HTML 錯誤頁
 
 
@@ -147,7 +148,9 @@ def main(argv):
         start, end = today - timedelta(days=n - 1), today
     elif store:
         last = max(r["d"] for r in store)
-        start = date.fromisoformat(last) + timedelta(days=1)
+        # 除了補新的日子，也重抓最近 RECHECK_DAYS 天：櫃買偶爾事後更正日檔
+        # （2026-11-04 A15110 發行前成交的百元價，標售後依實際票面利率由 96.9334 改為 99.6329）
+        start = min(date.fromisoformat(last) + timedelta(days=1), today - timedelta(days=RECHECK_DAYS - 1))
         end = today
     else:
         sys.exit("本機還沒有資料檔。請先跑 build.py 以彙整檔建立底稿，或指定期間：update.py 2026-01-01 2026-08-21")
