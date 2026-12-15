@@ -21,6 +21,7 @@ HERE = Path(__file__).resolve().parent
 OUT = HERE / "out"
 WIN = 10          # 參考曲線回溯期間（交易日），與網頁工具預設一致
 BENCH_TENORS = [2, 5, 10, 20, 30]
+BENCH_MIN_AMT = 100            # 億元；與 template.html 的 BENCH_MIN_AMT 相同
 
 
 def load():
@@ -93,22 +94,29 @@ def bond_meta(rows, issues):
         base = code[:-1] if code.endswith("R") else code
         off = issues.get(base)
         if off:
-            meta[code] = dict(tenor=off["tenor"], issue=off["issue"], src="官方")
+            meta[code] = dict(tenor=off["tenor"], issue=off["issue"], src="官方", amount=off.get("amount"))
         else:
             t, iss, _wi, _cls = bd.bond_profile(code, r["d"], r["rem"])
             if t:
-                meta[code] = dict(tenor=t, issue=iss, src="推估")
+                meta[code] = dict(tenor=t, issue=iss, src="推估", amount=None)
+    # 已發行但沒有成交的券也可能是當天的指標券（新券剛發行幾天沒成交時，舊券已卸任）
+    for code, off in issues.items():
+        meta.setdefault(code, dict(tenor=off["tenor"], issue=off["issue"], src="官方",
+                                   amount=off.get("amount")))
     return meta
 
 
 def benchmarks(meta, day):
-    """當日各天期指標券＝發行日已到、發行未滿 3 年、最近發行的那一檔（不含發行前 R 券）。"""
+    """當日各天期指標券＝發行日已到、發行未滿 3 年、最近發行的那一檔（不含發行前 R 券）；
+    首次發行額未達 BENCH_MIN_AMT 億元的小額專案發行（115乙1 綠色公債 4 億元）不列入，與網頁一致。"""
     cut = f"{int(day[:4]) - 3}{day[4:]}"
     best = {}
     for code, e in meta.items():
         if code.endswith("R") or e["tenor"] not in BENCH_TENORS:
             continue
         if not (cut <= e["issue"] <= day):
+            continue
+        if e.get("amount") is not None and e["amount"] < BENCH_MIN_AMT:
             continue
         cur = best.get(e["tenor"])
         if cur is None or e["issue"] > cur[1]:

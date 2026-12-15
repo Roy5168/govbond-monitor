@@ -76,10 +76,14 @@ def rows_from_csv(blob: bytes):
             continue
         if not tenor:
             continue
+        try:
+            amount = float(r.get("實際發行額") or "")      # 億元；判斷是否為正常規模的指標券用
+        except ValueError:
+            amount = None
         yield dict(code=code_of(yy, cls, seq), period=f"{yy}{cls}{seq}",
                    tenor=tenor,
                    day=iso_of(int(d.group(1)), int(d.group(2)), int(d.group(3))),
-                   reopen="※" in mark)
+                   reopen="※" in mark, amount=amount)
 
 
 def fetch_csv() -> bytes:
@@ -216,14 +220,15 @@ def collect(rows):
     issues: dict[str, dict] = {}
     for r in rows:
         e = issues.setdefault(r["code"], {"period": r["period"], "tenor": r["tenor"],
-                                          "issue": r["day"], "reopens": [], "fix": ""})
+                                          "issue": r["day"], "reopens": [], "fix": "", "amount": None})
         if r.get("corrected"):
             e["fix"] += f"{'增額' if r['reopen'] else '發行日'}依開標結果新聞稿更正（開放資料誤為 {r['corrected']}）；"
         if r["reopen"]:
             e["reopens"].append(r["day"])
         else:
-            if r["day"] < e["issue"]:
-                e["issue"] = r["day"]
+            if r["day"] <= e["issue"] or e["amount"] is None:
+                e["issue"] = min(e["issue"], r["day"])
+                e["amount"] = r.get("amount")           # 首次發行額（不含增額）
             e["tenor"] = r["tenor"]
     return issues
 
@@ -232,11 +237,12 @@ def write(issues: dict, out: Path, source: str, updated: str):
     out.parent.mkdir(parents=True, exist_ok=True)
     with out.open("w", encoding="utf-8-sig", newline="") as f:
         w = csv.writer(f)
-        w.writerow(["code", "period", "tenor", "issue", "reopens", "updated", "source"])
+        w.writerow(["code", "period", "tenor", "issue", "reopens", "amount", "updated", "source"])
         for code in sorted(issues):
             e = issues[code]
+            amt = e.get("amount")
             w.writerow([code, e["period"], e["tenor"], e["issue"],
-                        ";".join(sorted(e["reopens"])), updated,
+                        ";".join(sorted(e["reopens"])), "" if amt is None else f"{amt:g}", updated,
                         source + ("；" + e["fix"].rstrip("；") if e.get("fix") else "")])
 
 

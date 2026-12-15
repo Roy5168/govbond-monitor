@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!--__CSP__-->
-<title>台灣公債儀表板 V1.3.11</title>
+<title>台灣公債儀表板 V1.4</title>
 <style>
 /* ── 設計語彙：量化交易終端 ──────────────────────────────
    深色網格底、冷光章節色、等寬數字；資料是主角，介面以細線與微光界定層次。 */
@@ -711,9 +711,9 @@ body.printing .hint{background:none;padding:0}
     <div class="sub" id="wColdSub"></div>
     <div class="scrollx"><table id="wColdTable"></table></div>
     <div class="hint">「距上次成交」是本週第一次成交距離本週之前最後一次成交的交易日數；超過 20 個交易日（約一個月）或資料期間內首次成交的，標示「久違」——冷門券久未成交後突然出現買賣，常是值得留意的訊號。「較上次」是本週最後成交對比本週之前最後一次成交；間隔很久時，這個變動包含了整段期間的市場利率變化。</div>
-    <div class="wfoot printonly">註：1. 指標券為各天期最近發行且發行未滿 3 年之券，以該週最後交易日判定；「較前一週」＝同一檔指標券本週最後成交對比其本週之前最後一次成交，本週無成交者不計；圖中空心點為該週無成交時的最近一次成交。
+    <div class="wfoot printonly">註：1. 指標券為各天期最近發行且發行未滿 3 年之券（首次發行額未達 100 億元之小額專案發行除外），以該週最後交易日判定；「較前一週」＝同一檔指標券本週最後成交對比其本週之前最後一次成交，本週無成交者不計；圖中空心點為該週無成交時的最近一次成交。
       2. 非指標券「久違」＝距上次成交逾 20 個交易日或資料期間內首次成交；「較上次」涵蓋兩次成交間的全部利率變化。
-      3. 對曲線利差以回溯期間內各券最近成交內插之參考曲線計算，僅供相對比較。 4. 資料來源：櫃買中心買賣斷日檔（營業處所、等殖成交系統）；殖利率為成交面額加權。 5. 本報告為非官方資料，僅供參考，不構成任何投資建議；如有出入以官方公布為準。</div>
+      3. 對曲線利差以回溯期間內各券最近成交內插之參考曲線計算，僅供相對比較。 4. 資料來源：<span id="wSrc">櫃買中心買賣斷日檔（營業處所、等殖成交系統）</span>；殖利率為成交面額加權。 5. 本報告為非官方資料，僅供參考，不構成任何投資建議；如有出入以官方公布為準。</div>
   </div>
 </div></div>
 </section>
@@ -738,7 +738,7 @@ body.printing .hint{background:none;padding:0}
     <div class="row" style="margin-top:10px">
       <button class="btn" id="impBtn">選擇檔案（.csv / .xlsx / .json）</button>
       <input type="file" id="impFile" accept=".csv,.xlsx,.json" class="hidden">
-      <label style="font-size:calc(15px*var(--fs));color:var(--ink2)"><input type="checkbox" id="impRemember" checked> 記住這份資料（存在瀏覽器本機）</label>
+      <label style="font-size:calc(15px*var(--fs));color:var(--ink2)"><input type="checkbox" id="impRemember"> 記住這份資料（存在瀏覽器本機；共用電腦請勿勾選）</label>
       <button class="btn" id="resetBtn">還原內建資料</button>
     </div>
     <div id="impMsg" class="hint"></div>
@@ -778,9 +778,9 @@ body.printing .hint{background:none;padding:0}
       <li>官方日檔不揭露買賣雙方、成交時間或逐筆明細，日內只有最高／最低／加權平均價與殖利率。</li>
       <li><b>成交筆數只有營業處所揭露</b>，等殖成交系統日檔未提供，故本工具的筆數一律標示為「處所筆數」，不是全市場筆數。</li>
       <li>殖利率為成交面額加權；跨券、跨市場的加權平均會受券別組合影響，不等同單一天期殖利率變動。</li>
-      <li><b>冷門券的定義</b>：不是現行流通指標券的公債。指標券＝2／5／10／20／30 年期中，各天期最近發行、發行日已到、且發行未滿 3 年的那一檔；其餘（含卸任的舊指標券、老券）都算冷門券（非指標券）。指標券會隨新券發行換手，因此每一天的判定都是以當天為準。</li>
+      <li><b>冷門券的定義</b>：不是現行流通指標券的公債。指標券＝2／5／10／20／30 年期中，各天期最近發行、發行日已到、且發行未滿 3 年的那一檔；其餘（含卸任的舊指標券、老券）都算冷門券（非指標券）。首次發行額未達 100 億元的小額專案發行不列為指標券——例如 115乙1（2026-01-30 發行的首檔綠色公債，30 年期只發行 4 億元），市場上 30 年期指標仍是 200 億元的 114甲11，直到 115甲5 發行；正常標售每期 200 億元以上，2005 年以來只有 113乙2（80 億）、114乙1（70 億）、115乙1 三期低於 100 億元。新券發行後即使還沒有成交，也從發行日起就是指標券（舊券同日卸任），現行指標券表會顯示「期間無成交」。指標券會隨新券發行換手，因此每一天的判定都是以當天為準。</li>
       <li><b>年期與發行日以官方資料為準</b>：取自財政部「中央公債標售概況表」（中央銀行開放資料；本頁內建版本的表列更新日期見下方檢核表），並以央行「公債開標結果」新聞稿逐期核對（約可回溯兩年）：兩者相差 15 天以內時以新聞稿為準。開放資料曾有誤植，例如 115甲10 把標售日 2026-11-04 寫成發行日，新聞稿的實際發行日為 2026-11-09。新聞稿寫的是原訂發行日，遇颱風等天災停止上班而順延時，央行會在電子公布欄另發順延公告，此時以後發的順延公告為準：例如 115甲9 原訂 2026-10-23 發行，因薔琵颱風順延至 2026-10-27，本工具以 10-27 為發行日，10 年期指標券也從 10-27 起才換成 A15109。券號對照規則為 A＋民國年 2 碼＋類別 1 碼（甲=1、乙=2）＋序號 2 碼，例如 115甲6＝A15106。增額發行（標售表上標 ※）不改首次發行日，另外記錄最近一次增額日期；發行前交易（券號尾碼 R）沿用本券的發行資料。</li>
-      <li>標售表上還沒有的券（更新日之後才發行）或早於表格起始年度的老券，才回退到<b>推估</b>：由券號民國年與當日剩餘年限推回到期日，取不超過推估區間的最大標準年期，發行日＝到期日−年期；這種值會標示「推估」。目前內建資料有 3 檔採推估（A15108、A90105、A93106），其餘 107 檔為官方值。實測推估與官方對照：110 檔中年期全數相符，發行日誤差中位數 2 天、最大 4 天。</li>
+      <li>標售表上還沒有的券（更新日之後才發行）或早於表格起始年度的老券，才回退到<b>推估</b>：由券號民國年與當日剩餘年限推回到期日，取不超過推估區間的最大標準年期，發行日＝到期日−年期；這種值會標示「推估」。<span id="issSrcCount"></span>。推估方法的準確度（2026-11-04 以當時 110 檔與官方值對照）：年期全數相符，發行日誤差中位數 2 天、最大 4 天。</li>
       <li>券號帶 R 者為<b>發行前交易</b>（when-issued，櫃買日檔自 102/02/01 起的標示），在本工具中單獨分列，且不列為現行指標券。</li>
       <li>匯入的 <code>.xlsx</code>／<code>.json</code> 一律當成不可信來源：驗證結構、索引與數值範圍後，<b>統計數字與檢核結果全部由資料本身重算</b>（不採用檔案裡宣稱的值），並強制標記為「瀏覽器匯入」。驗證不通過就整份退回。</li>
       <li><b>週報</b>：週＝週一至週五，預設顯示最近一個完整週。指標券以該週最後一個交易日的指標券為準，「較前一週」拿同一檔券本週最後一次成交對比它本週之前的最後一次成交（換券時不拿兩檔不同的券相減）；本週沒成交的天期不計算變動，圖上以空心點標出更早的成交。非指標券「久違成交」＝距上次成交超過 20 個交易日，或資料期間內首次成交。</li>
@@ -809,9 +809,10 @@ body.printing .hint{background:none;padding:0}
 /* ── 版本控管 ───────────────────────────────────────────
    每次改程式：調 APP_VERSION（功能、計算方式或資料格式變動進第二位，僅文字或外觀調整加第三位）、
    改 APP_DATE、在 CHANGELOG 最前面加一筆、<title> 同步，並另存 versions/template_<版號>.html。 */
-const APP_VERSION = 'V1.3.11';
-const APP_DATE = '2026-12-01';
+const APP_VERSION = 'V1.4';
+const APP_DATE = '2026-12-15';
 const CHANGELOG = [
+  ['V1.4','2026-12-15','指標券判定與匯入檢核（外部檢查報告逐條查證後修正）：首次發行額未達 100 億元的小額專案發行不列為指標券（115乙1 綠色公債 30 年期只發行 4 億元，30 年期指標維持 114甲11 至 115甲5 發行；114乙1 70 億元同理，2025-01-20～02-12 的 10 年期指標改為 113甲10）；新券發行後即使還沒有成交，也從發行日起就是指標券，舊券同日卸任（現行指標券表與週報顯示「期間無成交」）；標售表新增首次發行額欄。匯入：JSON 檔的重複明細（同日同券同市場）只留最後一筆、沒有成交的交易日一併拿掉並回報；CSV／xlsx 的空白數值不再當成 0（殖利率空白的列略過、最低／最高空白改用加權平均）；檢核表新增重複列、無效列、殖利率高低值不一致、殖利率與剩餘年限超出合理範圍等項目，有異常時標「注意」並說明，不再一律 OK；讀檔期間按「還原內建資料」或再匯入另一檔，較早的匯入讀完後不會蓋回來；「記住這份資料」改為預設不勾。週報列印版匯入資料時，資料來源改標匯入檔名；天期走勢「指標券」模式的換券序列只列所選期間內的券；資料說明的官方／推估檔數改由資料即時計算。'],
   ['V1.3.11','2026-12-01','發行日更正：115甲9（A15109）改回實際發行日 2026-10-27（原訂 10-23，因薔琵颱風順延；V1.3.10 誤以開標結果新聞稿的原訂日更正為 10-23，使 10 年期指標券提前換券）。更新程式另讀央行電子公布欄的發行日順延公告，後發的順延公告優先於開標結果新聞稿；冷門券雷達與「資料說明與檢核」的說明同步修正。115甲10 的更正（11-09）不變。'],
   ['V1.3.10','2026-12-01','說明補充：冷門券雷達與「資料說明與檢核」註明發行日除取自中央公債標售概況表（央行開放資料）外，並以央行「公債開標結果」新聞稿逐期核對、不同時以新聞稿為準（開放資料曾把 115甲10 的標售日 11/4 誤植為發行日，實為 11/9；115甲9 由 10/27 更正為 10/23）。'],
   ['V1.3.9','2026-11-30','工具更名為「台灣公債儀表板」（英文 Taiwan Government Bond Dashboard）：網頁標題、左側品牌、報頭標題與英文小標、週報列印頁英文小標、管理者版密碼頁一併更新；副標改為「買賣斷日成交與冷門券追蹤」。週報報告名稱「公債買賣斷市場週報」不變；週報列印頁標題的日期改為「11/23（一）～ 11/27（五）｜2026 年第 48 週」，不再從「第」字後斷行。'],
@@ -896,16 +897,46 @@ function rebuild(){
   buildBenchmarks();
 }
 /* 指標券＝該天期最近發行、且發行日已到的那一檔（不含發行前交易的 R 券）；
-   其餘皆為非指標券，也就是本工具講的冷門券。 */
+   其餘皆為非指標券，也就是本工具講的冷門券。
+   首次發行額未達 BENCH_MIN_AMT 億元的小額專案發行不列入（115乙1 綠色公債 30 年期只發 4 億元，
+   市場上 30 年期指標仍是 200 億元的 114甲11；正常標售每期 200 億元以上）。
+   指標券不以「有成交」為前提：新券發行後幾天沒成交，舊券也已經不是指標券，所以官方標售表上
+   符合條件、但期間沒有成交的券，載入時補一筆「無成交」的券（addIdleBenchmarks）。 */
 const BENCH_TENORS = [2,5,10,20,30];      // 台債實際持續發行的天期
 const BENCH_MAX_AGE = 3;                  // 指標券最多只認發行 3 年內的券
+const BENCH_MIN_AMT = 100;                // 億元；官方表有發行額才判斷，推估券（表上沒有）不受限
+const benchEligible = b => b.t!=null && !!b.iss && !b.wi && BENCH_TENORS.includes(b.t)
+  && !(finite(b.amt) && b.amt < BENCH_MIN_AMT);
 let tenorGroups = new Map();
 const bmCache = new Map();
+function addIdleBenchmarks(){
+  if(!DATES.length) return;
+  const start=DATES[0], end=DATES[ND-1], have=new Set(BONDS.map(b=>b.c));
+  const byT=new Map();
+  for(const [c,e] of Object.entries(ISSUES)){
+    if(!BOND_CODE.test(c) || c.endsWith('R')) continue;
+    const b={c, t:e.t, iss:e.iss, amt:e.amt, wi:0};
+    if(!benchEligible(b)) continue;
+    if(!byT.has(e.t)) byT.set(e.t,[]);
+    byT.get(e.t).push(b);
+  }
+  for(const arr of byT.values()){
+    arr.sort((x,y)=> x.iss<y.iss?-1:x.iss>y.iss?1:0);
+    arr.forEach((b,i)=>{
+      const next = arr[i+1];
+      // 只補資料期間內曾經是指標券的：發行日不晚於最後一天、下一期在第一天之後才發行
+      if(have.has(b.c) || b.iss>end || (next && next.iss<=start)) return;
+      const m=BOND_CODE.exec(b.c), e=ISSUES[b.c];
+      BONDS.push({c:b.c, n:(e.p||b.c)+'（期間無成交）', rem:0, dur:0, days:0, face:0, first:-1, last:-1,
+        t:b.t, iss:b.iss, amt:b.amt, wi:0, cls:+m[2], src:'off', idle:1, reopen:e.re||''});
+    });
+  }
+  NB=BONDS.length;
+}
 function buildBenchmarks(){
   tenorGroups = new Map(); bmCache.clear();
   BONDS.forEach((b,bi)=>{
-    // 已發行（非發行前交易）、天期屬標準天期的券才可能是指標券
-    if(b.t==null || !b.iss || b.wi || !BENCH_TENORS.includes(b.t)) return;
+    if(!benchEligible(b)) return;
     if(!tenorGroups.has(b.t)) tenorGroups.set(b.t,[]);
     tenorGroups.get(b.t).push({bi, iss:b.iss});
   });
@@ -1451,7 +1482,8 @@ function renderTenor(){
       ? S.tenorPick.length===TENORS.length : S.tenorPick.includes(+t));
   });
   const ser = tenorSeries().filter(sr=>S.tenorPick.includes(sr.t))
-    .map(s=>Object.assign({}, s, {pts:s.pts.filter(p=>p.x>=x0)}));
+    .map(s=>{ const pts=s.pts.filter(p=>p.x>=x0);        // 換券序列也只列所選期間內實際用到的券
+      return Object.assign({}, s, {pts, used:s.used ? [...new Set(pts.map(p=>p.code))] : s.used}); });
   // 這個分組涵蓋了所選期間多少成交面額？講清楚，免得把它當成全市場
   let covered=0, total=0;
   for(let d=x0; d<ND; d++) for(const o of byDate[d]) total+=o.face;
@@ -1545,6 +1577,7 @@ function bondOptions(q=''){
   sel.value=S.bond;
 }
 function gotoBond(bi){
+  if(!bondDays[bi]) return;                      // 期間沒有成交的指標券沒有個券頁可看
   const q=document.getElementById('bSearch'); if(q) q.value='';   // 搜尋框殘留文字會把目標券過濾掉
   S.bond=bi; setTab('bond');
   const sel=document.getElementById('bPick');    // 原本聚焦的列已隱藏，焦點要接住
@@ -1635,8 +1668,8 @@ function renderCold(){
   const bRows = [...bm.entries()].sort((a,b)=>a[0]-b[0]).map(([t,bi])=>{
     const recs=byBond[bi], rec=recs[recs.length-1];
     return {_bi:bi, t, code:BONDS[bi].c, name:BONDS[bi].n, iss:BONDS[bi].iss, src:BONDS[bi].src,
-            rem:BONDS[bi].rem, days:bondDays[bi],
-            lastDi:rec?rec.di:null, y:rec?rec.y:null, face:faceOf(bi)};
+            days:bondDays[bi],
+            lastDi:rec?rec.di:null, y:rec?rec.y:null, face:faceOf(bi), rem:recs.length?BONDS[bi].rem:null};
   });
   sortableTable(document.getElementById('benchTable'), [
     {k:'t',     label:'天期', fmt:r=>r.t+'Y', asc:1},
@@ -1872,6 +1905,9 @@ function renderWeek(){
 
   const F=weekFlows(W), PF=P?weekFlows(P):null;
   const bench=weekBench(w), cold=weekColdRows(W);
+  document.getElementById('wSrc').textContent = M.imported
+    ? `使用者匯入檔「${M.src||'—'}」（未經本工具每日更新流程核對）`
+    : '櫃買中心買賣斷日檔（營業處所、等殖成交系統）';
   const longRows=cold.filter(r=>r.long);
   const chgPct=(a,b)=> b ? `${a>=b?'+':''}${((a/b-1)*100).toFixed(0)}%` : '—';
   const kpi=(k,v,d)=>`<div class="kpi"><div class="k">${k}</div><div class="v">${v}</div><div class="d">${d||''}</div></div>`;
@@ -2052,8 +2088,14 @@ function renderInfo(){
   document.getElementById('checkTable').innerHTML = cs.length
     ? `<thead><tr><th class="l">檢核項目</th><th class="l">實際值</th><th class="l">預期值</th><th class="l">狀態</th></tr></thead>
        <tbody>${cs.map(c=>`<tr><td class="l">${esc(c.item)}</td><td class="l">${esc(c.actual)}</td>
-         <td class="l">${esc(c.expect)}</td><td class="l">${c.status==='OK'?'<span class="chip">OK</span>':'<span class="chip cold">'+esc(c.status)+'</span>'}</td></tr>`).join('')}</tbody>`
+         <td class="l">${esc(c.expect)}</td><td class="l">${c.status==='OK'?'<span class="chip">OK</span>':'<span class="chip cold">'+esc(c.status)+'</span>'}${
+           c.status!=='OK'&&c.note?' <span class="sub">'+esc(c.note)+'</span>':''}</td></tr>`).join('')}</tbody>`
     : '<tbody><tr><td class="l">此份資料是由瀏覽器直接讀取 xlsx 或備份檔匯入，未帶入來源檔的檢核表。</td></tr></tbody>';
+  // 發行日來源的檔數隨資料變動，不寫死在說明裡
+  const real=BONDS.filter(b=>!b.idle), est=real.filter(b=>b.src!=='off');
+  document.getElementById('issSrcCount').textContent =
+    `目前載入的資料共 ${real.length} 檔券，其中 ${real.length-est.length} 檔採官方值、${est.length} 檔採推估`
+    + (est.length ? `（${est.map(b=>b.c).join('、')}）` : '');
 }
 
 /* ---------------- 可排序表格 ---------------- */
@@ -2360,7 +2402,8 @@ function parseCsv(text, fileName){
     if(col==null || H[col]==null) return '';
     return String(r[H[col]] ?? '').replace(/^'/,'').trim();   // 拿掉防公式注入的前置單引號
   };
-  const num = v => { const n=+String(v).replace(/,/g,''); return Number.isFinite(n)?n:NaN; };
+  const num = v => { const t=String(v).replace(/,/g,'').trim();       // 空白是「沒有值」，不是 0
+    if(t==='') return NaN; const n=+t; return Number.isFinite(n)?n:NaN; };
   const out=[]; let skipped=0, nonBond=0, badMk=0;
   for(let i=1;i<table.length;i++){
     const r=table[i];
@@ -2409,17 +2452,18 @@ async function parseXlsx(buf, fileName){
   for(const k of need) if(!(k in H)) throw new Error('缺少必要欄位：'+k);
   const out=[]; let skipped=0, nonBond=0;
   const ok = v => typeof v==='number' && Number.isFinite(v);
+  const xn = v => v==null || String(v).trim()==='' ? NaN : +v;        // 空白儲存格是「沒有值」，不是 0
   for(let i=hi+1;i<rows.length;i++){
     const r=rows[i]; if(!r||r[H['交易日']]==null) continue;
     const d=excelDate(r[H['交易日']], date1904); if(!d) continue;
     const code=String(r[H['債券代號']]??'').trim();
     if(!BOND_CODE.test(code)){ nonBond++; continue; }          // 非中央政府公債（公司債等）不收
     const row={d, code, name:String(r[H['債券名稱']]??'').trim(),
-      rem:+r[H['剩餘年限（年）']], dur:+r[H['存續期間（年）']]||0,
-      face:+r[H['成交面額（億元）']], amt:+(r[H['成交金額（億元）']]??0),
-      p:+(r[H['百元價－加權平均']]??0), y:+r[H['殖利率－加權平均']],
-      ylo:+(r[H['殖利率－最低']]??r[H['殖利率－加權平均']]), yhi:+(r[H['殖利率－最高']]??r[H['殖利率－加權平均']]),
-      otc:+(r[H['處所成交筆數']]??0)||0, mk:String(r[H['市場別']]??'').trim()};
+      rem:xn(r[H['剩餘年限（年）']]), dur:xn(r[H['存續期間（年）']])||0,
+      face:xn(r[H['成交面額（億元）']]), amt:xn(r[H['成交金額（億元）']]),
+      p:xn(r[H['百元價－加權平均']]), y:xn(r[H['殖利率－加權平均']]),
+      ylo:xn(r[H['殖利率－最低']]), yhi:xn(r[H['殖利率－最高']]),
+      otc:xn(r[H['處所成交筆數']])||0, mk:String(r[H['市場別']]??'').trim()};
     // 單一壞列不該讓整份檔案匯入失敗：跳過並回報數量
     if(!(row.face>0) || !ok(row.face) || !ok(row.y) || !ok(row.rem)){ skipped++; continue; }
     if(!ok(row.amt)) row.amt=0;
@@ -2447,7 +2491,7 @@ function bondProfile(code, day, rem){
   const wi = m[4]?1:0, cls = +m[2];
   const off = ISSUES[wi ? code.slice(0,-1) : code];      // 發行前交易沿用本券的發行資料
   if(off && off.iss)
-    return {t:off.t, iss:off.iss, wi, cls, src:'off', reopen:off.re||''};
+    return {t:off.t, iss:off.iss, wi, cls, src:'off', reopen:off.re||'', amt:finite(off.amt)?off.amt:null};
   if(rem==null || !day) return {t:null, iss:null, wi, cls, src:'est'};
   const yy=+m[1], roc = yy<50 ? yy+100 : yy, issueYear = 1911+roc;
   const d = new Date(day+'T00:00:00Z');
@@ -2535,10 +2579,14 @@ function isISO(d){
 const finite = v => typeof v==='number' && Number.isFinite(v);
 /* 匯入檔宣稱的統計、檢核、來源一律不採信，全部由 dates／bonds／recs 重算，
    並強制標記為瀏覽器匯入，避免有人做一份「檢核 OK、來源是櫃買」的假檔。 */
-function recomputeMeta(p, srcLabel){
-  let face=0, amt=0, otc=0, wsum=0;
+function recomputeMeta(p, srcLabel, note={}){
+  let face=0, amt=0, otc=0, wsum=0, yOrder=0, yOdd=0, remOdd=0;
   const mkCount = p.markets.map(()=>0);
-  for(const r of p.recs){ face+=r[3]; amt+=r[4]; otc+=r[11]; wsum+=r[5]*r[3]; mkCount[r[2]]++; }
+  for(const r of p.recs){ face+=r[3]; amt+=r[4]; otc+=r[11]; wsum+=r[5]*r[3]; mkCount[r[2]]++;
+    if(!(r[6]<=r[5]+1e-6 && r[5]<=r[7]+1e-6)) yOrder++;          // 最低 ≤ 加權平均 ≤ 最高
+    if(r[5]<=0 || r[5]>20) yOdd++;                                 // 台債殖利率不會 ≤0 或 >20%
+    if(r[9]<0 || r[9]>31) remOdd++; }                              // 剩餘年限 0～31 年（到期日當天成交是 0）
+  const flag=(item,n,ok,bad)=>({item, actual:String(n), expect:'0', status:n?'注意':'OK', note:n?bad:ok});
   const round=(v,n)=>+(+v).toFixed(n);
   p.meta = {
     start:p.dates[0], end:p.dates[p.dates.length-1],
@@ -2554,8 +2602,14 @@ function recomputeMeta(p, srcLabel){
       {item:'最新資料日', actual:p.dates[p.dates.length-1], expect:p.dates[p.dates.length-1], status:'OK'},
       ...p.markets.map((m,i)=>({item:m+'列數', actual:String(mkCount[i]), expect:'—', status:'OK'})),
       {item:'成交面額合計（億元）', actual:round(face,2).toLocaleString('zh-TW'), expect:'—', status:'OK'},
+      flag('重複列（已排除）', note.dupes|0, '', '同日同券同市場出現多筆，只留最後一筆'),
+      flag('無效列（已略過）', (note.skipped|0)+(note.badMk|0), '', '日期、面額、殖利率、剩餘年限缺漏或市場別不明'),
+      flag('殖利率高低值不一致', yOrder, '', '加權平均不在最低與最高之間'),
+      flag('殖利率超出合理範圍', yOdd, '', '≤ 0% 或 > 20%，請核對來源檔'),
+      flag('剩餘年限超出合理範圍', remOdd, '', '小於 0 或大於 31 年'),
       {item:'統計來源', actual:'由本頁依匯入資料重算', expect:'—', status:'OK'},
     ]};
+  p.meta.checkFail = p.meta.checks.filter(c=>c.status!=='OK').length;
   return p;
 }
 /* 匯入檔 bonds 裡的衍生欄位（剩餘年限、面額、成交日數、年期、發行日、發行前旗標…）
@@ -2583,6 +2637,23 @@ function normalizeBonds(p){
     if(b.iss && !isISO(b.iss)) return false;
   }
   return true;
+}
+/* JSON 檔可能含重複明細（同日同券同市場），與 CSV／xlsx 相同規則：只留最後一筆，並回報筆數；
+   沒有任何成交的交易日也拿掉，否則「有成交交易日」會多算。 */
+function tidyRecs(p){
+  const uniq=new Map();
+  for(const r of p.recs) uniq.set(r[0]+'|'+r[1]+'|'+r[2], r);
+  const dupes=p.recs.length-uniq.size;
+  let recs=[...uniq.values()].sort((a,b)=>a[0]-b[0]||a[1]-b[1]||a[2]-b[2]);
+  const used=[...new Set(recs.map(r=>r[0]))].sort((a,b)=>a-b);
+  const emptyDays=p.dates.length-used.length;
+  if(emptyDays){
+    const map=new Map(used.map((d,i)=>[d,i]));
+    p.dates=used.map(d=>p.dates[d]);
+    recs=recs.map(r=>{ const x=r.slice(); x[0]=map.get(r[0]); return x; });
+  }
+  p.recs=recs;
+  return {dupes, emptyDays};
 }
 const validImported = p => validPayload(p) && normalizeBonds(p);
 
@@ -2622,8 +2693,10 @@ function validPayload(p, strict){
     return true;
   }catch(e){ return false; }
 }
+let IMPORT_SEQ=0;          // 每次匯入或還原內建資料都加 1；較早開始、較晚讀完的匯入不可蓋掉後來的動作
 async function importFile(file){
   const msg=document.getElementById('impMsg');
+  const seq=++IMPORT_SEQ;
   msg.innerHTML='讀取中…';
   try{
     let payload;
@@ -2631,6 +2704,10 @@ async function importFile(file){
     if(/\.json$/i.test(file.name)){
       if(file.size>LIMITS.file.json) throw new Error(`檔案 ${mb(file.size)} 超過上限 ${mb(LIMITS.file.json)}`);
       payload = JSON.parse(await file.text());
+      if(validPayload(payload)){                       // 結構先驗過，才能安全地去重
+        const t=tidyRecs(payload);
+        payload.meta={dupes:t.dupes, emptyDays:t.emptyDays};   // JSON 自帶的 meta 一律不採信
+      }
     } else if(/\.xlsx$/i.test(file.name)){
       if(file.size>LIMITS.file.xlsx) throw new Error(`檔案 ${mb(file.size)} 超過上限 ${mb(LIMITS.file.xlsx)}`);
       payload = await parseXlsx(await file.arrayBuffer(), file.name);
@@ -2639,12 +2716,14 @@ async function importFile(file){
       payload = parseCsv(await file.text(), file.name);
     } else throw new Error('只支援 .csv、.xlsx 或 .json');
     // 兩種格式走同一道嚴格驗證，統計與檢核一律重算
+    if(seq!==IMPORT_SEQ) return;                    // 讀檔期間已有新的匯入或還原，這次作廢
     if(!validImported(payload)) throw new Error('資料內容未通過驗證（結構、索引、券號或數值範圍不符）');
     const note = {dupes:payload.meta&&payload.meta.dupes|0,
+                  emptyDays:payload.meta&&payload.meta.emptyDays|0,
                   skipped:payload.meta&&payload.meta.skipped|0,
                   nonBond:payload.meta&&payload.meta.nonBond|0,
                   badMk:payload.meta&&payload.meta.badMk|0};
-    recomputeMeta(payload, file.name);
+    recomputeMeta(payload, file.name, note);
     loadData(payload); render();
     if(!document.getElementById('impRemember').checked) LS.del();   // 取消「記住」就把舊的清掉
     if(document.getElementById('impRemember').checked){
@@ -2655,6 +2734,7 @@ async function importFile(file){
     }
     const notes=[];
     if(note.dupes) notes.push(`重複列 ${note.dupes} 筆（同日同券同市場，以最後一筆為準）`);
+    if(note.emptyDays) notes.push(`沒有任何成交的交易日 ${note.emptyDays} 天`);
     if(note.skipped) notes.push(`無效資料 ${note.skipped} 筆`);
     if(note.nonBond) notes.push(`非中央政府公債 ${note.nonBond} 筆`);
     if(note.badMk) notes.push(`市場別不明 ${note.badMk} 筆`);
@@ -2662,6 +2742,7 @@ async function importFile(file){
       +`${payload.meta.nDays} 個交易日、${payload.meta.nBonds} 檔券、${payload.meta.rows} 筆明細。</span>`
       + (notes.length ? `<br><span class="sub">已略過：${notes.join('；')}</span>` : '');
   }catch(err){
+    if(seq!==IMPORT_SEQ) return;
     msg.innerHTML=`<span class="bad">匯入失敗：${esc(err.message)}</span>`;
   }
 }
@@ -2783,6 +2864,9 @@ function loadData(payload){
   DATA=payload; M=payload.meta; DATES=payload.dates; BONDS=payload.bonds; RECS=payload.recs;
   MK=payload.markets; NB=BONDS.length; ND=DATES.length;
   S.date=ND-1; S.bond=0;
+  BONDS.forEach(b=>{ const off=ISSUES[b.wi?b.c.slice(0,-1):b.c];   // 發行額只信內建官方表
+    b.amt = off && finite(off.amt) ? off.amt : null; });
+  addIdleBenchmarks();
   document.getElementById('metaLine').innerHTML =
     `${M.start} ～ ${M.end}｜${M.nDays} 個有成交交易日｜${M.nBonds} 檔券｜總成交面額 ${fmt(M.totFace,0)} 億元`
     + `｜來源 ${esc(M.src||'—')}｜${M.imported?'載入於':'產生於'} ${esc(M.generated||'—')}｜程式 ${APP_VERSION}`
@@ -2884,6 +2968,7 @@ function init(){
     document.getElementById('impBtn').onclick=()=>fi.click();
     fi.onchange=e=>{ if(e.target.files[0]) importFile(e.target.files[0]); fi.value=''; };
     document.getElementById('resetBtn').onclick=()=>{
+      IMPORT_SEQ++;                              // 還在讀的匯入檔讀完後不會再蓋回來
       LS.del(); loadData(JSON.parse(JSON.stringify(BUILTIN))); render();
       document.getElementById('impMsg').innerHTML='<span class="ok">已還原為 HTML 內建資料。</span>';
     };

@@ -116,8 +116,12 @@ def read_issues(path: Path = ISSUES):
     out, updated = {}, ""
     with path.open(encoding="utf-8-sig", newline="") as f:
         for r in csv.DictReader(f):
+            try:
+                amount = float(r.get("amount") or "")    # 首次發行額（億元）；舊檔沒有這欄
+            except ValueError:
+                amount = None
             out[r["code"]] = {"period": r["period"], "tenor": int(r["tenor"]),
-                              "issue": r["issue"],
+                              "issue": r["issue"], "amount": amount,
                               "reopens": [x for x in (r.get("reopens") or "").split(";") if x]}
             updated = r.get("updated") or updated
     return out, updated
@@ -319,7 +323,7 @@ def build_payload(rows, src_label, extra_checks=None):
                 checks=checks, checkFail=sum(1 for c in checks if c["status"] != "OK"))
     meta["issuesUpdated"] = issues_updated
     # 官方發行資料一併帶進頁面，匯入他人檔案時也用得到（只信任這份，不信匯入檔）
-    issue_map = {c: {"t": e["tenor"], "iss": e["issue"],
+    issue_map = {c: {"t": e["tenor"], "iss": e["issue"], "p": e["period"], "amt": e.get("amount"),
                      "re": e["reopens"][-1] if e["reopens"] else ""} for c, e in issues.items()}
     return dict(meta=meta, dates=dates, bonds=bonds, recs=recs, markets=markets, issues=issue_map)
 
