@@ -2325,7 +2325,7 @@ function debtPickMonth(ym,from){
   const y0=from==='row'?find().getBoundingClientRect().top:null;
   S.debt.ym = S.debt.ym===ym ? '' : ym;
   renderDebt();
-  const tr=find();
+  const tr=find(); if(!tr) return;                          // 開著頁面跨月時，原本的第一個月可能已移出「未來 12 個月」
   if(from==='row'){ tr.focus({preventScroll:true}); scrollBy(0,tr.getBoundingClientRect().top-y0); }
   else if(S.debt.ym) tr.scrollIntoView({block:'center',behavior:'smooth'});       // 從圖上點選：帶到展開的明細
 }
@@ -2558,6 +2558,7 @@ function exportCSV(kind){
       download(`公債_按月還本付息_${name}_${cls}_${day}.csv`, toCSV(['月份','還本(億)','付息(億)','合計(億)','到期期數','付息期數','狀態'],
         ms.map(m=>[m.ym,n4(m.p),n4(m.i),n4(m.p+m.i),m.np,m.ni,debtStatus(D,m.ym)||'預定'])));
     } else if(kind==='debtItems'){
+      if(!S.debt.ym) return;
       download(`公債_還本付息明細_${S.debt.ym}_${cls}_${day}.csv`, toCSV(['付款日(名目)','星期','債券期別','券號','類別','原始發行年期','票面利率(%)','還本面額(億)','付息金額(億)','合計(億)'],
         debtItemRows(D.month(S.debt.ym)).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0).map(r=>[r.d,'週'+dowOf(r.d),r.period,r.code,r.cls,r.t,r.cpn,n6(r.p),n6(r.i),n6(r.sum)])));
     } else if(kind==='debtYear'){
