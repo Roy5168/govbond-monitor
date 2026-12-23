@@ -201,7 +201,9 @@ def main(argv):
             bits.append(f"沒有日檔（休市或尚未發布）{days_no_file} 天")
         print("沒有新增資料：" + "、".join(bits) + "。")
         if store:
-            print(f"資料檔維持在 {max(r['d'] for r in store)}，HTML 不需重新產生。")
+            # 成交沒有新增，但發行資料或央行還本付息可能更新了，仍重新產生頁面
+            last = max(r["d"] for r in store)
+            print(f"資料檔維持在 {last}。已重新產生：{bd.render(bd.build_payload(store, f'櫃買日檔更新至 {last}'))}")
         return
 
     merged, added, updated = bd.merge(store, new_rows)

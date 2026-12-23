@@ -12,6 +12,7 @@ import base64
 import csv
 import hashlib
 import json
+import math
 import re
 from datetime import date, datetime, timedelta
 from pathlib import Path
@@ -19,6 +20,8 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 TEMPLATE = HERE / "template.html"
 STORE = HERE / "data" / "records.csv"
+LEGACY = HERE / "data" / "legacy_issues.csv"        # 標售表起始（94 年）以前發行、至今未到期的券（人工建檔）
+DEBT_ACTUAL = HERE / "data" / "debt_service.csv"   # 央行公布的逐月實際還本付息（核對用）
 ISSUES = HERE / "data" / "issues.csv"   # 官方發行日（parse_issues.py 由標售概況表產生）
 DEFAULT_OUT = HERE / "公債市場觀測.html"
 
@@ -109,22 +112,67 @@ def canon(row):
     return row
 
 
-def read_issues(path: Path = ISSUES):
-    """官方標售概況表整理出的發行日與年期；沒有這個檔就全部回退到推估。"""
+def _float(v):
+    try:
+        x = float(v)
+    except (TypeError, ValueError):
+        return None
+    return x if math.isfinite(x) else None             # NaN／無限大會讓頁面的加總全部失效
+
+
+def read_issues(path: Path = ISSUES, legacy: Path = LEGACY):
+    """官方標售概況表整理出的發行日與年期；沒有這個檔就全部回退到推估。
+
+    coupon（票面利率）與 tranches（各次發行的 [發行日, 億元]）供還本付息使用；舊檔沒有這兩欄時為 None／空清單。
+    """
     if not path.exists():
         return {}, ""
     out, updated = {}, ""
+    if legacy.exists():
+        with legacy.open(encoding="utf-8-sig", newline="") as f:
+            for r in csv.DictReader(f):
+                out[r["code"]] = {"period": r["period"], "tenor": int(r["tenor"]), "issue": r["issue"],
+                                  "amount": _float(r["amount"]), "reopens": [], "coupon": _float(r["coupon"]),
+                                  "tranches": [[r["issue"], _float(r["amount"])]]}
     with path.open(encoding="utf-8-sig", newline="") as f:
         for r in csv.DictReader(f):
-            try:
-                amount = float(r.get("amount") or "")    # 首次發行額（億元）；舊檔沒有這欄
-            except ValueError:
-                amount = None
+            tr = [x.split(":") for x in (r.get("tranches") or "").split(";") if ":" in x]
+            if r["code"] in out and (_float(r.get("coupon")) is None or not tr or any(_float(a) is None for _, a in tr)):
+                continue                               # 主檔這一期不完整時，保留人工建檔的完整資料
             out[r["code"]] = {"period": r["period"], "tenor": int(r["tenor"]),
-                              "issue": r["issue"], "amount": amount,
+                              "issue": r["issue"], "amount": _float(r.get("amount")),   # 首次發行額（億元）
+                              "coupon": _float(r.get("coupon")),
+                              "tranches": [[d, _float(a)] for d, a in tr],
                               "reopens": [x for x in (r.get("reopens") or "").split(";") if x]}
             updated = r.get("updated") or updated
     return out, updated
+
+
+def build_debt(issues: dict, updated: str):
+    """還本付息分頁的底稿：每期 [券號, 期別, 年期, 發行日, 票面利率, [[發行日, 億元], …]] 與央行實際數。
+
+    還本付息本身由頁面計算（要依開啟當天判斷是否已發行、已到期）。早就到期的券只留最近兩年到期的，
+    供核對過去 12 個月用。缺票面利率或發行額的部分不能算，列在 missing 由頁面提醒。
+    """
+    floor = f"{date.today().year - 2}-01-01"
+    bonds, missing = [], []
+    for c, e in sorted(issues.items(), key=lambda kv: (kv[1]["issue"], kv[0])):
+        if f"{int(e['issue'][:4]) + e['tenor']}{e['issue'][4:]}" < floor:
+            continue
+        if e.get("coupon") is None or all(a is None for _, a in e.get("tranches") or []):
+            missing.append(e["period"])
+            continue
+        missing += [f"{e['period']}（{d} 發行金額）" for d, a in e["tranches"] if a is None]
+        bonds.append([c, e["period"], e["tenor"], e["issue"], e["coupon"], e["tranches"]])      # 金額不明的那次留 null：不計金額、仍計次數
+    actual = []
+    if DEBT_ACTUAL.exists():
+        with DEBT_ACTUAL.open(encoding="utf-8-sig", newline="") as f:
+            for r in csv.DictReader(f):                # 核對用的檔案有壞列時略過，不能讓整站產生失敗
+                p, i = _float(r.get("principal")), _float(r.get("interest"))
+                if p is not None and i is not None and re.fullmatch(r"\d{4}-\d{2}", r.get("ym") or ""):
+                    actual.append([r["ym"], p, i])
+        actual = actual[-24:]
+    return dict(bonds=bonds, actual=actual, missing=missing, updated=updated)
 
 
 # ────────────────────── 讀取：櫃買日檔（.xls） ──────────────────────
@@ -325,7 +373,8 @@ def build_payload(rows, src_label, extra_checks=None):
     # 官方發行資料一併帶進頁面，匯入他人檔案時也用得到（只信任這份，不信匯入檔）
     issue_map = {c: {"t": e["tenor"], "iss": e["issue"], "p": e["period"], "amt": e.get("amount"),
                      "re": e["reopens"][-1] if e["reopens"] else ""} for c, e in issues.items()}
-    return dict(meta=meta, dates=dates, bonds=bonds, recs=recs, markets=markets, issues=issue_map)
+    return dict(meta=meta, dates=dates, bonds=bonds, recs=recs, markets=markets, issues=issue_map,
+                debt=build_debt(issues, issues_updated))
 
 
 # frame-ancestors 只有透過 HTTP 回應標頭才生效，放在 <meta> 會被瀏覽器忽略並警告，

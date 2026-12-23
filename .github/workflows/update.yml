@@ -16,7 +16,7 @@ on:
         default: ""
   push:
     branches: [main]
-    paths: ["template.html", "bonddata.py", "update.py", "build_site.py", "parse_issues.py", "manual/**", ".github/workflows/update.yml"]
+    paths: ["template.html", "bonddata.py", "update.py", "build_site.py", "parse_issues.py", "data/legacy_issues.csv", "manual/**", ".github/workflows/update.yml"]
 
 permissions:
   contents: write
@@ -43,7 +43,11 @@ jobs:
       - run: pip install xlrd==2.0.2 cryptography==46.0.5
 
       - name: 抓櫃買日檔與官方發行資料
-        run: python update.py ${{ github.event.inputs.dates }}
+        env:
+          DATES: ${{ github.event.inputs.dates }}   # 經環境變數傳入，輸入內容不會被當成指令執行
+        run: |
+          case "$DATES" in *[!0-9\ -]*) echo "日期格式不對：只接受 2026-11-03 2026-11-04 這種寫法"; exit 1;; esac
+          python update.py $DATES
 
       - name: 產生一般版（/）與管理者版（/admin/，以 ADMIN_PASSWORD 加密）
         env:
@@ -54,7 +58,7 @@ jobs:
         run: |
           git config user.name "govbond-bot"
           git config user.email "actions@users.noreply.github.com"
-          git add data/records.csv data/issues.csv data/issue_press.csv
+          git add data/records.csv data/issues.csv data/issue_press.csv data/debt_service.csv
           if git diff --cached --quiet; then echo "資料沒有變動"; else
             git commit -m "資料更新至 $(tail -n +2 data/records.csv | cut -d, -f1 | sort | tail -1)" && git push; fi
 

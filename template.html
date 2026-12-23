@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!--__CSP__-->
-<title>台灣公債儀表板 V1.4</title>
+<title>台灣公債儀表板 V1.5</title>
 <style>
 /* ── 設計語彙：量化交易終端 ──────────────────────────────
    深色網格底、冷光章節色、等寬數字；資料是主角，介面以細線與微光界定層次。 */
@@ -16,9 +16,9 @@ html{--fs:1} html[data-fs="l"]{--fs:1.15} html[data-fs="xl"]{--fs:1.3} body.prin
   --grid:#e3e9f1; --axis:#c3cdd9; --border:rgba(15,40,80,.12); --rule:#0b1424;
   --chip:#eef3f9; --wash:rgba(30,100,200,.045); --gridline:rgba(15,40,80,.045); --term:#0b1220; --termink:#cfe3f7;
   --a-daily:#0369a1; --a-tenor:#047857; --a-bond:#c2410c;
-  --a-cold:#a16207;  --a-io:#6d28d9;    --a-info:#475569; --a-week:#be185d;
+  --a-cold:#a16207;  --a-io:#6d28d9;    --a-info:#475569; --a-week:#be185d; --a-debt:#4d7c0f;
   --b-daily:#0ea5e9; --b-tenor:#10b981; --b-bond:#f97316;
-  --b-cold:#eab308;  --b-io:#8b5cf6;    --b-info:#94a3b8; --b-week:#ec4899;
+  --b-cold:#eab308;  --b-io:#8b5cf6;    --b-info:#94a3b8; --b-week:#ec4899; --b-debt:#84cc16;
   --accent:var(--a-daily); --accent2:var(--b-daily); --on-accent:#fff;
   --s1:#2a78d6; --s2:#eb6834; --s3:#1baf7a; --s4:#eda100; --s5:#e87ba4; --s8:#e34948;
   --seq1:#cde2fb; --seq2:#9ec5f4; --seq3:#5598e7; --seq4:#2a78d6; --seq5:#1c5cab; --seq6:#0d366b;
@@ -37,9 +37,9 @@ html{--fs:1} html[data-fs="l"]{--fs:1.15} html[data-fs="xl"]{--fs:1.3} body.prin
     --grid:#18222f; --axis:#2a3748; --border:rgba(120,170,230,.13); --rule:#3c4d62;
     --chip:#131d2a; --wash:rgba(90,170,255,.06); --gridline:rgba(110,160,220,.05); --term:#04070c; --termink:#bfe6ff;
     --a-daily:#38bdf8; --a-tenor:#34d399; --a-bond:#fb923c;
-    --a-cold:#facc15;  --a-io:#a78bfa;    --a-info:#94a3b8; --a-week:#f472b6;
+    --a-cold:#facc15;  --a-io:#a78bfa;    --a-info:#94a3b8; --a-week:#f472b6; --a-debt:#a3e635;
     --b-daily:#0284c7; --b-tenor:#059669; --b-bond:#ea580c;
-    --b-cold:#ca8a04;  --b-io:#7c3aed;    --b-info:#64748b; --b-week:#db2777;
+    --b-cold:#ca8a04;  --b-io:#7c3aed;    --b-info:#64748b; --b-week:#db2777; --b-debt:#65a30d;
     --on-accent:#04111c;
     --s1:#3b9eff; --s2:#ff7a45; --s3:#22c993; --s4:#f5b301; --s5:#f06ba8; --s8:#ff5c5c;
     --seq1:#0f2a4a; --seq2:#14406f; --seq3:#1d5fa3; --seq4:#2f86d9; --seq5:#62aef0; --seq6:#b6dcff;
@@ -51,9 +51,9 @@ html{--fs:1} html[data-fs="l"]{--fs:1.15} html[data-fs="xl"]{--fs:1.3} body.prin
   --grid:#18222f; --axis:#2a3748; --border:rgba(120,170,230,.13); --rule:#3c4d62;
   --chip:#131d2a; --wash:rgba(90,170,255,.06); --gridline:rgba(110,160,220,.05); --term:#04070c; --termink:#bfe6ff;
   --a-daily:#38bdf8; --a-tenor:#34d399; --a-bond:#fb923c;
-  --a-cold:#facc15;  --a-io:#a78bfa;    --a-info:#94a3b8; --a-week:#f472b6;
+  --a-cold:#facc15;  --a-io:#a78bfa;    --a-info:#94a3b8; --a-week:#f472b6; --a-debt:#a3e635;
   --b-daily:#0284c7; --b-tenor:#059669; --b-bond:#ea580c;
-  --b-cold:#ca8a04;  --b-io:#7c3aed;    --b-info:#64748b; --b-week:#db2777;
+  --b-cold:#ca8a04;  --b-io:#7c3aed;    --b-info:#64748b; --b-week:#db2777; --b-debt:#65a30d;
   --on-accent:#04111c;
   --s1:#3b9eff; --s2:#ff7a45; --s3:#22c993; --s4:#f5b301; --s5:#f06ba8; --s8:#ff5c5c;
   --seq1:#0f2a4a; --seq2:#14406f; --seq3:#1d5fa3; --seq4:#2f86d9; --seq5:#62aef0; --seq6:#b6dcff;
@@ -72,6 +72,8 @@ body[data-section="tenor"]{--accent:var(--a-tenor);--accent2:var(--b-tenor)}
 body[data-section="bond"] {--accent:var(--a-bond); --accent2:var(--b-bond)}
 body[data-section="cold"] {--accent:var(--a-cold); --accent2:var(--b-cold)}
 body[data-section="week"] {--accent:var(--a-week); --accent2:var(--b-week)}
+body[data-section="debt"] {--accent:var(--a-debt); --accent2:var(--b-debt)}
+body[data-section="debt"] .filters{display:none}      /* 市場別、回溯期間與還本付息無關 */
 body[data-section="io"]   {--accent:var(--a-io);   --accent2:var(--b-io)}
 body[data-section="info"] {--accent:var(--a-info); --accent2:var(--b-info)}
 
@@ -104,7 +106,7 @@ div.wrap{position:relative;z-index:1;display:grid;grid-template-columns:calc(264
 .tab:hover .ti{border-color:color-mix(in oklab,var(--tc) 45%,transparent)}
 .tab[data-tab="daily"]{--tc:var(--a-daily)} .tab[data-tab="tenor"]{--tc:var(--a-tenor)} .tab[data-tab="bond"]{--tc:var(--a-bond)}
 .tab[data-tab="cold"]{--tc:var(--a-cold)}   .tab[data-tab="week"]{--tc:var(--a-week)}   .tab[data-tab="io"]{--tc:var(--a-io)}
-.tab[data-tab="info"]{--tc:var(--a-info)}
+.tab[data-tab="debt"]{--tc:var(--a-debt)} .tab[data-tab="info"]{--tc:var(--a-info)}
 .tab[aria-selected="true"]{color:var(--ink);background:color-mix(in oklab,var(--tc) 11%,transparent);
   border-color:color-mix(in oklab,var(--tc) 32%,transparent)}
 .tab[aria-selected="true"]::before{content:"";position:absolute;left:-15px;top:10px;bottom:10px;width:3px;border-radius:0 3px 3px 0;
@@ -119,8 +121,8 @@ header{position:relative;margin:0 0 16px;padding:20px 24px 18px;border-radius:12
   background:var(--surface);border:1px solid var(--border);
   display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between}
 header::before{content:"";position:absolute;top:0;left:0;right:0;height:2px;
-  background:linear-gradient(90deg,var(--a-daily) 0 14.3%,var(--a-tenor) 0 28.6%,var(--a-bond) 0 42.9%,
-    var(--a-cold) 0 57.1%,var(--a-week) 0 71.4%,var(--a-io) 0 85.7%,var(--a-info) 0 100%)}
+  background:linear-gradient(90deg,var(--a-daily) 0 12.5%,var(--a-tenor) 0 25%,var(--a-bond) 0 37.5%,
+    var(--a-cold) 0 50%,var(--a-week) 0 62.5%,var(--a-debt) 0 75%,var(--a-io) 0 87.5%,var(--a-info) 0 100%)}
 header::after{content:"";position:absolute;right:-60px;top:-140px;width:420px;height:300px;pointer-events:none;
   background:radial-gradient(closest-side,color-mix(in oklab,var(--accent) 22%,transparent),transparent);transition:background .45s}
 .masthead{position:relative;z-index:1;display:flex;flex-direction:column;gap:4px;min-width:0}
@@ -139,7 +141,7 @@ h2::before{content:"";width:8px;height:8px;flex:none;transform:rotate(45deg);bor
 
 /* ── 控制元件 ───────────────────────────────────────── */
 button,select,input{font:inherit;color:inherit}
-.btn{display:inline-flex;align-items:center;gap:6px;background:var(--surface2);border:1px solid var(--border);border-radius:7px;
+.btn{display:inline-flex;align-items:center;gap:6px;background-color:var(--surface2);border:1px solid var(--border);border-radius:7px;
   padding:6px 12px;cursor:pointer;font-size:calc(16px*var(--fs));line-height:1.35;color:var(--ink);
   transition:background .15s,border-color .15s,color .15s,box-shadow .15s,transform .08s}
 .btn:hover{border-color:color-mix(in oklab,var(--accent) 60%,transparent);color:var(--accent);
@@ -271,6 +273,16 @@ code{font-family:var(--mono);font-size:calc(14px*var(--fs));background:var(--chi
 .cardhead{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between}
 .wklabel{font-family:var(--num)}
 
+/* ── 還本付息 ───────────────────────────────────────── */
+#debtKpis{grid-template-columns:repeat(auto-fit,minmax(calc(200px*var(--fs)),1fr))}
+#debtKpis .v{white-space:nowrap} #debtKpis .v small{font-size:.6em;font-weight:500;margin-left:.25em;letter-spacing:0}
+#tab-debt.nodata .card>:not(#debtMonthChart),#tab-debt.nodata .card~.card{display:none}
+.ywide{overflow-x:auto} .ywide .chart{min-width:760px}   /* 30 個年度，手機上改左右捲動才點得準 */
+tr.total td{font-weight:700;border-top:1px solid var(--axis);background:var(--surface2)}
+tr.sel td{background:color-mix(in oklab,var(--accent) 12%,transparent)}
+.dctl{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+.dnote{margin-top:10px;font-size:calc(14.5px*var(--fs));line-height:1.7;color:var(--ink2)}
+.dnote.warn{padding:9px 12px;border-left:3px solid var(--warn);background:var(--wash)}
 @media(max-width:1080px){
   div.wrap{display:block}
   .rail{position:sticky;top:0;z-index:15;height:auto;flex-direction:row;align-items:center;gap:14px;padding:10px 14px;
@@ -430,9 +442,10 @@ body.printing .hint{background:none;padding:0}
     <button class="tab" role="tab" id="tabbtn-bond" aria-controls="tab-bond" data-tab="bond" data-no="03" aria-selected="false"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M20 20l-4.8-4.8"/><path d="M7.8 10.5h5.4M10.5 7.8v5.4"/></svg><span class="tl"><b>個券檢視</b><small aria-hidden="true">Bond Inspector</small></span></button>
     <button class="tab" role="tab" id="tabbtn-cold" aria-controls="tab-cold" data-tab="cold" data-no="04" aria-selected="false"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="M12 12l6.4-6.4"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/></svg><span class="tl"><b>冷門券雷達</b><small aria-hidden="true">Illiquid Radar</small></span></button>
     <button class="tab" role="tab" id="tabbtn-week" aria-controls="tab-week" data-tab="week" data-no="05" aria-selected="false"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6.2a1.2 1.2 0 0 0-1.2 1.2v15.6A1.2 1.2 0 0 0 6.2 21h11.6a1.2 1.2 0 0 0 1.2-1.2V8z"/><path d="M14 3v5h5"/><path d="M8.5 13h7M8.5 17h4.5"/></svg><span class="tl"><b>週報</b><small aria-hidden="true">Weekly Report</small></span></button>
+    <button class="tab" role="tab" id="tabbtn-debt" aria-controls="tab-debt" data-tab="debt" data-no="06" aria-selected="false"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="1.6"/><path d="M3.5 9.5h17M8 2.8v4M16 2.8v4"/><path d="M9.6 12.4l2.4 2.8 2.4-2.8M12 15.2v3M10 16.4h4"/></svg><span class="tl"><b>還本付息</b><small aria-hidden="true">Debt Service</small></span></button>
 <!--ADMIN{-->
-    <button class="tab" role="tab" id="tabbtn-io" aria-controls="tab-io" data-tab="io" data-no="06" aria-selected="false"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 20V4M3 8l4-4 4 4"/><path d="M17 4v16M13 16l4 4 4-4"/></svg><span class="tl"><b>匯出／匯入</b><small aria-hidden="true">Export · Import</small></span></button>
-    <button class="tab" role="tab" id="tabbtn-info" aria-controls="tab-info" data-tab="info" data-no="07" aria-selected="false"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5.5" rx="7.5" ry="2.5"/><path d="M4.5 5.5v13c0 1.4 3.4 2.5 7.5 2.5s7.5-1.1 7.5-2.5v-13"/><path d="M4.5 12c0 1.4 3.4 2.5 7.5 2.5s7.5-1.1 7.5-2.5"/></svg><span class="tl"><b>資料說明與檢核</b><small aria-hidden="true">Data & QA</small></span></button>
+    <button class="tab" role="tab" id="tabbtn-io" aria-controls="tab-io" data-tab="io" data-no="07" aria-selected="false"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 20V4M3 8l4-4 4 4"/><path d="M17 4v16M13 16l4 4 4-4"/></svg><span class="tl"><b>匯出／匯入</b><small aria-hidden="true">Export · Import</small></span></button>
+    <button class="tab" role="tab" id="tabbtn-info" aria-controls="tab-info" data-tab="info" data-no="08" aria-selected="false"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5.5" rx="7.5" ry="2.5"/><path d="M4.5 5.5v13c0 1.4 3.4 2.5 7.5 2.5s7.5-1.1 7.5-2.5v-13"/><path d="M4.5 12c0 1.4 3.4 2.5 7.5 2.5s7.5-1.1 7.5-2.5"/></svg><span class="tl"><b>資料說明與檢核</b><small aria-hidden="true">Data & QA</small></span></button>
 <!--}ADMIN-->
   </nav>
 </aside>
@@ -718,6 +731,45 @@ body.printing .hint{background:none;padding:0}
 </div></div>
 </section>
 
+<!-- ============ 還本付息 ============ -->
+<section id="tab-debt" class="hidden" role="tabpanel" aria-labelledby="tabbtn-debt">
+  <div class="kpis" id="debtKpis"></div>
+  <div class="card">
+    <div class="cardhead"><h2>按月還本付息（億元）</h2><!--ADMIN{--><button class="btn sm" data-export="debtMonth">匯出 CSV</button><!--}ADMIN--></div>
+    <div class="sub">已發行、未到期的中央政府公債（中央登錄公債甲類、乙類），依票面利率與發行餘額逐期推算；以名目到期日、付息日所屬月份歸月，與央行「中央公債還本付息概況表」作法相同。</div>
+    <div class="dctl" style="margin-top:12px">
+      <label><span class="lab">期間</span> <select id="debtRange" class="btn sm"></select></label>
+      <div class="seg" id="debtCls" role="group" aria-label="公債類別">
+        <button class="btn sm" data-cls="all" aria-pressed="true">全部</button>
+        <button class="btn sm" data-cls="1" aria-pressed="false">甲類</button>
+        <button class="btn sm" data-cls="2" aria-pressed="false">乙類</button>
+      </div>
+      <span class="legend" style="margin:0"><span><i style="background:var(--s1)"></i>還本</span><span><i style="background:var(--s2)"></i>付息</span></span>
+    </div>
+    <div class="chart" id="debtMonthChart"></div>
+    <div class="scrollx"><table id="debtMonthTable"></table></div>
+    <div class="dnote" id="debtCheck"></div>
+    <div class="hint">點選長條或表格的月份，下方會列出該月是哪幾期還本、付息。名目日期若遇假日，實際付款會順延到下一個營業日，月底到期的券可能因此在次月初才付款，統計仍歸在名目月份。<b>只計算已經發行的公債</b>，不含未來新發行、增額發行所增加的本息，也不考慮提前買回，所以越遠的年度，實際金額通常會比這裡高。</div>
+  </div>
+  <div class="card" id="debtItemCard">
+    <div class="cardhead"><h2 id="debtItemTitle" aria-live="polite">當月明細</h2><!--ADMIN{--><button class="btn sm" data-export="debtItems">匯出 CSV</button><!--}ADMIN--></div>
+    <div class="sub" id="debtItemSub"></div>
+    <div class="scrolly"><table id="debtItemTable"></table></div>
+  </div>
+  <div class="card">
+    <div class="cardhead"><h2>各年度還本付息（億元）</h2><!--ADMIN{--><button class="btn sm" data-export="debtYear">匯出 CSV</button><!--}ADMIN--></div>
+    <div class="sub">從今年到最後一期公債到期的年度；今年為全年數，含已經付掉的月份。點選年度可在上方看該年逐月金額。</div>
+    <div class="ywide"><div class="chart" id="debtYearChart"></div></div>
+    <div class="scrolly"><table id="debtYearTable"></table></div>
+  </div>
+  <div class="card">
+    <div class="cardhead"><h2>未到期公債清單</h2><!--ADMIN{--><button class="btn sm" data-export="debtBonds">匯出 CSV</button><!--}ADMIN--></div>
+    <div class="sub" id="debtBondSub"></div>
+    <div class="scrolly" style="max-height:560px"><table id="debtBondTable"></table></div>
+    <div class="hint">到期日當天起就不再列入（以台灣日期、名目到期日為準）。遇颱風等順延發行的券，付息日與到期日依實際發行日推算。餘額＝首次發行額加上已發行的各次增額；每年付息＝餘額 × 票面利率。94 年以前發行、目前仍未到期的只有 90甲5、93甲6 兩期，金額取自央行當年的開標結果新聞稿。</div>
+  </div>
+</section>
+
 <!--ADMIN{-->
 <!-- ============ 匯出／匯入 ============ -->
 <section id="tab-io" class="hidden" role="tabpanel" aria-labelledby="tabbtn-io">
@@ -784,6 +836,7 @@ body.printing .hint{background:none;padding:0}
       <li>券號帶 R 者為<b>發行前交易</b>（when-issued，櫃買日檔自 102/02/01 起的標示），在本工具中單獨分列，且不列為現行指標券。</li>
       <li>匯入的 <code>.xlsx</code>／<code>.json</code> 一律當成不可信來源：驗證結構、索引與數值範圍後，<b>統計數字與檢核結果全部由資料本身重算</b>（不採用檔案裡宣稱的值），並強制標記為「瀏覽器匯入」。驗證不通過就整份退回。</li>
       <li><b>週報</b>：週＝週一至週五，預設顯示最近一個完整週。指標券以該週最後一個交易日的指標券為準，「較前一週」拿同一檔券本週最後一次成交對比它本週之前的最後一次成交（換券時不拿兩檔不同的券相減）；本週沒成交的天期不計算變動，圖上以空心點標出更早的成交。非指標券「久違成交」＝距上次成交超過 20 個交易日，或資料期間內首次成交。</li>
+      <li><b>還本付息</b>：票面利率與各次發行額取自「中央公債標售概況表」；開放資料還沒收錄的增額，先依央行開標結果新聞稿補上。94 年以前發行、仍未到期的 90甲5、93甲6 取自央行當年的新聞稿。每期每年付息一次、期滿一次還本，以名目日期歸月，並逐月與央行「中央公債還本付息概況表」核對（結果列在下方檢核表）。這一頁只用本頁內建的官方資料，不受匯入檔案影響。</li>
       <li>參考曲線為回溯期間內各券最新成交點的線性內插，僅供相對比較，非官方公債殖利率曲線；剩餘年限落在節點範圍外時不外插，利差留白。</li>
     </ul>
   </div>
@@ -809,9 +862,10 @@ body.printing .hint{background:none;padding:0}
 /* ── 版本控管 ───────────────────────────────────────────
    每次改程式：調 APP_VERSION（功能、計算方式或資料格式變動進第二位，僅文字或外觀調整加第三位）、
    改 APP_DATE、在 CHANGELOG 最前面加一筆、<title> 同步，並另存 versions/template_<版號>.html。 */
-const APP_VERSION = 'V1.4';
-const APP_DATE = '2026-12-15';
+const APP_VERSION = 'V1.5';
+const APP_DATE = '2026-12-23';
 const CHANGELOG = [
+  ['V1.5','2026-12-23','新增「還本付息」分頁：全部未到期中央政府公債的還本、付息按月與按年統計，可點選月份看是哪幾期，附未到期公債清單；甲、乙類可分開看，推算結果逐月與央行「中央公債還本付息概況表」核對。發行資料補正：111乙1 發行日更正為 2022-01-10（開放資料年份誤植為 2021 年）、111甲10 更正為 2022-10-17（誤植為標售日 10-12），111甲7 增額發行日更正為 2022-08-15（誤植為首次發行日 06-30）；開放資料尚未收錄的發行（如 115甲9 於 2026-12-10 增額 250 億元）改依開標結果新聞稿補上；90甲5、93甲6 的發行日改用官方資料，不再推估。'],
   ['V1.4','2026-12-15','指標券判定與匯入檢核（外部檢查報告逐條查證後修正）：首次發行額未達 100 億元的小額專案發行不列為指標券（115乙1 綠色公債 30 年期只發行 4 億元，30 年期指標維持 114甲11 至 115甲5 發行；114乙1 70 億元同理，2025-01-20～02-12 的 10 年期指標改為 113甲10）；新券發行後即使還沒有成交，也從發行日起就是指標券，舊券同日卸任（現行指標券表與週報顯示「期間無成交」）；標售表新增首次發行額欄。匯入：JSON 檔的重複明細（同日同券同市場）只留最後一筆、沒有成交的交易日一併拿掉並回報；CSV／xlsx 的空白數值不再當成 0（殖利率空白的列略過、最低／最高空白改用加權平均）；檢核表新增重複列、無效列、殖利率高低值不一致、殖利率與剩餘年限超出合理範圍等項目，有異常時標「注意」並說明，不再一律 OK；讀檔期間按「還原內建資料」或再匯入另一檔，較早的匯入讀完後不會蓋回來；「記住這份資料」改為預設不勾。週報列印版匯入資料時，資料來源改標匯入檔名；天期走勢「指標券」模式的換券序列只列所選期間內的券；資料說明的官方／推估檔數改由資料即時計算。'],
   ['V1.3.11','2026-12-01','發行日更正：115甲9（A15109）改回實際發行日 2026-10-27（原訂 10-23，因薔琵颱風順延；V1.3.10 誤以開標結果新聞稿的原訂日更正為 10-23，使 10 年期指標券提前換券）。更新程式另讀央行電子公布欄的發行日順延公告，後發的順延公告優先於開標結果新聞稿；冷門券雷達與「資料說明與檢核」的說明同步修正。115甲10 的更正（11-09）不變。'],
   ['V1.3.10','2026-12-01','說明補充：冷門券雷達與「資料說明與檢核」註明發行日除取自中央公債標售概況表（央行開放資料）外，並以央行「公債開標結果」新聞稿逐期核對、不同時以新聞稿為準（開放資料曾把 115甲10 的標售日 11/4 誤植為發行日，實為 11/9；115甲9 由 10/27 更正為 10/23）。'],
@@ -862,6 +916,7 @@ const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 
 const S = {market:-1, win:10, listMax:0, range:'max', tenorPick:[2,5,10,20,30], tenorMode:'band', date:0, bond:0, tab:'daily', hmSort:'rem', hmColdOnly:false, xscale:'sqrt',
   sortDaily:{k:'face',dir:-1}, sortBench:{k:'t',dir:1}, sortCold:{k:'lastDi',dir:-1}, sortRecent:{k:'lastDi',dir:-1}, sortBond:{k:'di',dir:-1},
+  debt:{range:'next', cls:'all', ym:''}, sortDI:{k:'d',dir:1}, sortDB:{k:'mat',dir:1},
   week:-1, sortWB:{k:'t',dir:1}, sortWC:{k:'face',dir:-1}};
 
 /* ---------------- 依市場別合併成 券×日 ---------------- */
@@ -1724,6 +1779,8 @@ function isoWeek(ds){
   return {y, w:1+Math.floor((d-jan1)/86400000/7)};
 }
 const localToday = () => { const t=new Date(); return `${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`; };
+/* 發行、付息、到期都以台灣日期為準，與閱覽者電腦的時區無關 */
+const taipeiToday = () => new Date(Date.now()+8*3600e3).toISOString().slice(0,10);
 const localStamp = () => { const t=new Date(); return localToday()+' '+String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0'); };
 function buildWeeks(){
   WEEKS=[];
@@ -2084,7 +2141,14 @@ function renderInfo(){
   document.getElementById('verTable').innerHTML =
     `<thead><tr><th class="l">版本</th><th class="l">日期</th><th class="l">變更內容</th></tr></thead><tbody>${
       CHANGELOG.map(c=>`<tr><td class="l"><b>${esc(c[0])}</b></td><td class="l">${esc(c[1])}</td><td class="l" style="white-space:normal">${esc(c[2])}</td></tr>`).join('')}</tbody>`;
-  const cs = (M.checks||[]);
+  const dc=debtCheck();                      // 還本付息只用內建官方資料，匯入檔案時一樣要列
+  const cs = (M.checks||[]).concat(dc.rows.length ? [{item:'還本付息推算與央行實際數', status:dc.bad.length?'不符':'OK',
+      actual:`${dc.rows.length-dc.bad.length} / ${dc.rows.length} 個月相符（${dc.rows[0].ym}～${dc.last}）`, expect:`每月差距 ${DEBT_TOL} 億元以內`,
+      note:dc.bad.map(r=>`${r.ym} 還本差 ${fmt(r.dp)}、付息差 ${fmt(r.di)}`).join('；')}] : [],
+    (DEBT.missing||[]).length ? [{item:'還本付息缺資料的期別', actual:DEBT.missing.join('、'), expect:'無', status:'缺資料', note:''}] : [],
+    !DEBT.bonds.length ? [{item:'還本付息底稿', actual:'沒有內建發行資料', expect:'有', status:'缺資料', note:''}]
+      : debtCheckOld() ? [{item:'央行還本付息實際數的最新月份', actual:dc.last||'沒有資料', expect:'3 個月內', status:'過期', note:''}]
+      : debtStale() ? [{item:'官方發行資料更新日', actual:DEBT.updated, expect:'7 天內', status:'過期', note:'來源抓不到或內容異常，請看更新紀錄'}] : []);
   document.getElementById('checkTable').innerHTML = cs.length
     ? `<thead><tr><th class="l">檢核項目</th><th class="l">實際值</th><th class="l">預期值</th><th class="l">狀態</th></tr></thead>
        <tbody>${cs.map(c=>`<tr><td class="l">${esc(c.item)}</td><td class="l">${esc(c.actual)}</td>
@@ -2096,6 +2160,211 @@ function renderInfo(){
   document.getElementById('issSrcCount').textContent =
     `目前載入的資料共 ${real.length} 檔券，其中 ${real.length-est.length} 檔採官方值、${est.length} 檔採推估`
     + (est.length ? `（${est.map(b=>b.c).join('、')}）` : '');
+}
+
+/* ================= 還本付息 =================
+   底稿 DEBT 只取自本頁內建的官方資料（bonddata.build_debt），匯入他人檔案不影響這一頁。
+   每期自首次發行日起每年付息一次、期滿一次還本；付息額＝付息日之前已發行的餘額 × 票面利率
+   （增額發行的券與原券同日付息，投資人已在繳款時付了應計利息，所以第一次就付整年）。 */
+const DEBT = (BUILTIN && BUILTIN.debt) || {bonds:[],actual:[],missing:[],updated:''};
+const DEBT_TOL = 0.05;                    // 億元；與央行實際數相差在此之內視為相符（央行表各月自身四捨五入差約 0.01）
+const addYears = (iso,n) => { const y=+iso.slice(0,4)+n, md=iso.slice(5);
+  const leap = (y%4===0&&y%100!==0)||y%400===0;
+  return y+'-'+(md==='02-29'&&!leap ? '02-28' : md); };
+const addMonths = (ym,n) => { const k=+ym.slice(0,4)*12+(+ym.slice(5,7)-1)+n; return Math.floor(k/12)+'-'+String(k%12+1).padStart(2,'0'); };
+const rocYear = y => +y-1911;
+const ymLabel = ym => `${ym.slice(0,4)} 年 ${+ym.slice(5,7)} 月`;
+const debtMemo = new Map();
+function debtModel(cls=S.debt.cls){
+  const today = taipeiToday(), memo = debtMemo.get(cls);
+  if(memo && memo.today===today) return memo;
+  const months=new Map(), live=[];
+  for(const [c,p,t,iss,cpn,trAll] of DEBT.bonds){
+    if(cls!=='all' && c[3]!==cls) continue;
+    const tr=trAll.filter(x=>x[0]<=today);                       // 已標售但還沒到發行日的不算
+    if(!tr.length) continue;
+    const mat=addYears(iss,t), bal=tr.reduce((a,x)=>a+x[1],0);
+    const b={c, p, t, iss, cpn, mat, bal, n:tr.length-1, cls:c[3]==='2'?'乙類':'甲類'};
+    let next='';
+    for(let n=1;n<=t;n++){
+      const d=addYears(iss,n), paid=tr.reduce((a,x)=>a+(x[0]<d?x[1]:0),0);
+      if(d>today && !next) next=d;
+      if(!paid) continue;
+      const ym=d.slice(0,7), pr=n===t?bal:0, it=paid*cpn/100;
+      let m=months.get(ym);
+      if(!m) months.set(ym, m={ym, p:0, i:0, np:0, ni:0, items:[]});
+      m.p+=pr; m.i+=it; m.np+=pr?1:0; m.ni++;
+      m.items.push({b, d, p:pr, i:it});
+    }
+    if(mat>today) live.push(Object.assign(b,{next, yi:bal*cpn/100, rem:(Date.parse(mat)-Date.parse(today))/864e5/365.25}));
+  }
+  const month = ym => months.get(ym) || {ym, p:0, i:0, np:0, ni:0, items:[]};
+  const lastY = live.length ? Math.max(...live.map(b=>+b.mat.slice(0,4))) : +today.slice(0,4);
+  const D={today, ym:today.slice(0,7), month, live, lastY};
+  debtMemo.set(cls,D);
+  return D;
+}
+const debtSum = ms => ms.reduce((a,m)=>({p:a.p+m.p, i:a.i+m.i}),{p:0,i:0});
+/* 與央行逐月實際數核對：最近 12 個已公布月份（甲＋乙類合計，不受畫面篩選影響） */
+let debtCheckMemo=null;
+function debtCheck(){
+  const D=debtModel('all');
+  if(!DEBT.bonds.length) return {today:D.today, rows:[], bad:[], mp:0, mi:0, by:new Map(), last:''};
+  if(debtCheckMemo && debtCheckMemo.today===D.today) return debtCheckMemo;
+  const rows=DEBT.actual.slice(-12).map(([ym,p,i])=>{ const m=D.month(ym);
+    return {ym, p, i, dp:m.p-p, di:m.i-i, ok:Math.abs(m.p-p)<=DEBT_TOL && Math.abs(m.i-i)<=DEBT_TOL}; });
+  const mx=k=>rows.reduce((a,r)=>Math.max(a,Math.abs(r[k])),0);
+  return debtCheckMemo={today:D.today, rows, bad:rows.filter(r=>!r.ok), mp:mx('dp'), mi:mx('di'),
+    by:new Map(rows.map(r=>[r.ym,r])), last:rows.length?rows[rows.length-1].ym:''};
+}
+const debtMonths = D => S.debt.range==='next'
+  ? Array.from({length:12},(_,k)=>D.month(addMonths(D.ym,k+1)))
+  : Array.from({length:12},(_,k)=>D.month(S.debt.range+'-'+String(k+1).padStart(2,'0')));
+const debtYears = D => { const out=[];
+  for(let y=+D.today.slice(0,4); y<=D.lastY; y++){
+    const ms=Array.from({length:12},(_,k)=>D.month(y+'-'+String(k+1).padStart(2,'0')));
+    out.push(Object.assign({y, np:ms.reduce((a,m)=>a+m.np,0)}, debtSum(ms)));
+  }
+  return out; };
+function debtStatus(D,ym){
+  if(ym>D.ym) return '';
+  if(ym===D.ym) return '本月';
+  if(S.debt.cls!=='all') return '已過';
+  const r=debtCheck().by.get(ym);
+  return !r ? '待央行公布' : r.ok ? '與央行相符' : '與央行不符';
+}
+/* 官方發行資料抓不到或內容異常時會沿用舊檔；超過 7 天沒更新就提醒（存成離線檔再打開時也適用） */
+const debtStale = () => !!DEBT.updated && Date.parse(taipeiToday())-Date.parse(DEBT.updated) > 7*864e5;
+/* 央行約次月公布上個月實際數；落後超過 3 個月就不能再算「已核對」 */
+const debtCheckOld = () => { const c=debtCheck(); return !c.rows.length || c.last < addMonths(c.today.slice(0,7),-3); };
+const debtFlaws = () => !DEBT.bonds.length || debtCheck().bad.length>0 || (DEBT.missing||[]).length>0 || debtStale() || debtCheckOld();
+/* 類別軸的堆疊長條（barChart 的橫軸是交易日，這裡是月份或年度） */
+function stackChart(host, bars, opts){
+  const f=frame(host,opts.h||240,{l:58,r:14,t:16,b:28});
+  const hi=Math.max(...bars.map(b=>b.p+b.i),1);
+  const slot=f.iw/bars.length, bw=Math.min(46,slot*0.62);
+  const cx=k=>f.P.l+slot*(k+.5), sy=v=>f.P.t+(1-v/(hi*1.06))*f.ih;
+  const every=Math.max(1,Math.ceil(opts.lab/slot));
+  grid(f,niceTicks(0,hi,4),v=>fmt(v,0),bars.map((b,k)=>({x:cx(k),label:b.label})).filter((_,k)=>k%every===0),sy);
+  const hits=bars.map((b,k)=>{
+    const yb=sy(0), yp=sy(b.p), yt=sy(b.p+b.i);
+    if(b.sel) f.svg.appendChild(E('rect',{x:cx(k)-slot/2+1,y:f.P.t,width:slot-2,height:f.ih,rx:4,fill:cssv('--accent'),opacity:.12}));
+    if(b.p) f.svg.appendChild(E('rect',{x:cx(k)-bw/2,y:yp,width:bw,height:Math.max(1,yb-yp),rx:2,fill:cssv('--s1')}));
+    if(b.i) f.svg.appendChild(E('rect',{x:cx(k)-bw/2,y:yt,width:bw,height:Math.max(1,yp-yt-(b.p?1.5:0)),rx:2,fill:cssv('--s2')}));
+    if(opts.values && slot>=44 && b.p+b.i) f.svg.appendChild(E('text',{x:cx(k),y:yt-5,'text-anchor':'middle',fill:cssv('--ink2'),'font-size':11},fmt(b.p+b.i,0)));
+    return {x:cx(k), y:yt, b};
+  });
+  // 整欄都是感應區：付息月的長條很矮，用最近點判斷會點不到
+  const rect=E('rect',{x:f.P.l,y:0,width:f.iw,height:f.h,fill:'transparent',style:'cursor:pointer'});
+  f.svg.appendChild(rect);
+  const at=ev=>{ const r=f.svg.getBoundingClientRect(); return hits[Math.floor(((ev.clientX-r.left)*f.w/r.width-f.P.l)/slot)]; };
+  rect.addEventListener('mousemove',ev=>{ const h=at(ev); if(!h) return hideTip();
+    showTip(ev,`<b>${esc(h.b.name)}</b><br>還本 ${fmt(h.b.p)} 億<br>付息 ${fmt(h.b.i)} 億<br>合計 ${fmt(h.b.p+h.b.i)} 億`); });
+  rect.addEventListener('mouseleave',hideTip);
+  rect.addEventListener('click',ev=>{ const h=at(ev); if(h){ hideTip(); opts.pick(h.b.key); } });
+}
+/* 可點選的表格列（滑鼠與鍵盤） */
+function pickRows(el,attr,fn){
+  el.querySelectorAll(`tr[${attr}]`).forEach(tr=>{
+    const go=()=>fn(tr.getAttribute(attr));
+    tr.onclick=go;
+    tr.onkeydown=e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); go(); } };
+  });
+}
+function debtPickMonth(ym,focus){
+  S.debt.ym=ym; renderDebt();
+  if(focus){ const tr=document.querySelector(`#debtMonthTable tr[data-ym="${ym}"]`); if(tr) tr.focus({preventScroll:true}); }
+}
+const debtItemRows = m => m.items.map(o=>({d:o.d, period:o.b.p, code:o.b.c, cls:o.b.cls, t:o.b.t, cpn:o.b.cpn, p:o.p, i:o.i, sum:o.p+o.i, bal:o.b.bal}));
+let debtShown = '';                       // 畫面上的還本付息是以哪一天計算的
+function renderDebt(){
+  debtShown=taipeiToday();
+  const el=id=>document.getElementById(id), D=debtModel(), S2=S.debt;
+  el('tab-debt').classList.toggle('nodata',!DEBT.bonds.length);
+  if(!DEBT.bonds.length){
+    el('debtKpis').innerHTML=''; el('debtMonthChart').innerHTML='<div class="hint">這份頁面沒有內建還本付息底稿，請重新產生頁面。</div>';
+    return;
+  }
+  // 期間選單
+  const thisY=+D.today.slice(0,4);
+  const opts=[['next','未來 12 個月']]; for(let y=thisY;y<=D.lastY;y++) opts.push([String(y),`${y} 年（民國 ${rocYear(y)} 年）`]);
+  if(!opts.some(o=>o[0]===S2.range)) S2.range='next';
+  el('debtRange').innerHTML=opts.map(o=>`<option value="${o[0]}"${o[0]===S2.range?' selected':''}>${o[1]}</option>`).join('');
+  document.querySelectorAll('#debtCls [data-cls]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.cls===S2.cls));
+  const ms=debtMonths(D), tot=debtSum(ms);
+  if(!ms.some(m=>m.ym===S2.ym)) S2.ym = ms.some(m=>m.ym===D.ym) ? D.ym : ms[0].ym;
+  // 重點數字
+  const cur=D.month(D.ym), nx=Array.from({length:12},(_,k)=>D.month(addMonths(D.ym,k+1))), ns=debtSum(nx);
+  const top=nx.reduce((a,m)=>m.p+m.i>a.p+a.i?m:a,nx[0]), bal=D.live.reduce((a,b)=>a+b.bal,0), jia=D.live.filter(b=>b.cls==='甲類').reduce((a,b)=>a+b.bal,0);
+  const span=`${ymLabel(nx[0].ym)}～${ymLabel(nx[11].ym)}`, tag=S2.cls==='all'?'':S2.cls==='1'?'（甲類）':'（乙類）';
+  const kpi=(k,v,d)=>`<div class="kpi"><div class="k">${k}</div><div class="v">${v}</div><div class="d">${d}</div></div>`;
+  const Y='<small>億</small>';
+  el('debtKpis').innerHTML =
+      kpi('本月還本付息'+tag, fmt(cur.p+cur.i,1)+Y, `${ymLabel(D.ym)}整月<br>還本 ${fmt(cur.p,1)}、付息 ${fmt(cur.i,1)}`)
+    + kpi('未來 12 個月還本'+tag, fmt(ns.p,1)+Y, `${span}<br>共 ${nx.reduce((a,m)=>a+m.np,0)} 期到期`)
+    + kpi('未來 12 個月付息'+tag, fmt(ns.i,1)+Y, `${span}<br>還本加付息 ${fmt(ns.p+ns.i,1)} 億`)
+    + kpi('最高的月份'+tag, fmt(top.p+top.i,1)+Y, `${ymLabel(top.ym)}（未來 12 個月中）<br>還本 ${fmt(top.p,1)}、付息 ${fmt(top.i,1)}`)
+    + kpi('未到期餘額'+tag, fmt(bal,0)+Y, `共 ${D.live.length} 期`+(S2.cls==='all'?`<br>甲類 ${fmt(jia,0)}、乙類 ${fmt(bal-jia,0)}`:''));
+  // 按月
+  stackChart(el('debtMonthChart'), ms.map((m,k)=>({key:m.ym, name:ymLabel(m.ym), p:m.p, i:m.i, sel:m.ym===S2.ym,
+    label:(k===0||m.ym.endsWith('-01') ? m.ym.slice(0,4)+'/' : '')+(+m.ym.slice(5,7))+'月'})), {h:250, lab:46, values:true, pick:ym=>debtPickMonth(ym)});
+  const chip=s=>!s?'<span class="sub">預定</span>':`<span class="chip${s==='與央行不符'?' wi':s==='本月'?' bench':''}">${s}</span>`;
+  el('debtMonthTable').innerHTML=`<thead><tr><th class="l">月份</th><th>還本</th><th>付息</th><th>合計</th><th>到期期數</th><th>付息期數</th><th class="l">狀態</th></tr></thead><tbody>`
+    + ms.map(m=>`<tr data-ym="${m.ym}" tabindex="0" role="button" aria-pressed="${m.ym===S2.ym}" aria-label="檢視 ${ymLabel(m.ym)}明細"${m.ym===S2.ym?' class="sel"':''}>`
+      +`<td class="l">${ymLabel(m.ym)}</td><td>${fmt(m.p)}</td><td>${fmt(m.i)}</td><td>${fmt(m.p+m.i)}</td><td>${m.np||'—'}</td><td>${m.ni||'—'}</td><td class="l">${chip(debtStatus(D,m.ym))}</td></tr>`).join('')
+    + `<tr class="total"><td class="l">合計</td><td>${fmt(tot.p)}</td><td>${fmt(tot.i)}</td><td>${fmt(tot.p+tot.i)}</td><td>${ms.reduce((a,m)=>a+m.np,0)||'—'}</td><td>${ms.reduce((a,m)=>a+m.ni,0)||'—'}</td><td></td></tr></tbody>`;
+  pickRows(el('debtMonthTable'),'data-ym',ym=>debtPickMonth(ym,true));
+  // 核對結果
+  const ck=debtCheck(), miss=DEBT.missing||[];
+  el('debtCheck').className='dnote'+(debtFlaws()?' warn':'');
+  el('debtCheck').innerHTML = (!ck.rows.length ? '尚無央行實際數可核對。'
+      : ck.bad.length ? `<b>與央行實際數不符</b>：${ck.bad.map(r=>`${r.ym}（推算減實際：還本 ${fmt(r.dp)}、付息 ${fmt(r.di)} 億元）`).join('、')}。可能有券漏列或提前買回，引用前請先查證。`
+      : `已和央行「中央公債還本付息概況表」核對 ${ck.rows[0].ym}～${ck.last} 共 ${ck.rows.length} 個月：每月還本${ck.mp<0.005?'完全相同':`最多差 ${fmt(ck.mp)} 億元`}，付息最多差 ${fmt(ck.mi)} 億元。`)
+    + (ck.rows.length&&debtCheckOld()?` <b>央行實際數只到 ${ck.last}</b>，之後的月份尚未核對。`:'')
+    + (miss.length?` <b>資料不完整、未計入</b>：${miss.map(esc).join('、')}。`:'')
+    + `發行資料更新至 ${esc(DEBT.updated||'—')}${debtStale()?'，<b>已超過 7 天沒有更新</b>，近期的新發行與增額可能還沒算進來':''}。`;
+  // 當月明細
+  const m=D.month(S2.ym);
+  el('debtItemTitle').textContent=`${ymLabel(S2.ym)}明細`+tag;
+  el('debtItemSub').innerHTML = m.items.length
+    ? `到期還本 ${m.np} 期、付息 ${m.ni} 期；還本 <b>${fmt(m.p)}</b> 億元、付息 <b>${fmt(m.i)}</b> 億元。日期遇週末會標示；國定假日請另行確認。`
+    : '這個月沒有還本或付息。';
+  sortableTable(el('debtItemTable'),[
+    {k:'d',label:'付款日（名目）',l:1,asc:1,fmt:r=>r.d+('六日'.includes(dowOf(r.d))?` <span class="chip cold">週${dowOf(r.d)}，順延</span>`:'')},
+    {k:'period',label:'期別',l:1,asc:1,fmt:r=>esc(r.period)+(r.p?' <span class="chip bench">到期</span>':'')},
+    {k:'code',label:'券號',l:1,asc:1,fmt:r=>esc(r.code)},
+    {k:'cls',label:'類別',l:1,asc:1,fmt:r=>r.cls},
+    {k:'t',label:'年期',asc:1,fmt:r=>r.t+' 年'},
+    {k:'cpn',label:'票面利率',fmt:r=>pct(r.cpn)},
+    {k:'p',label:'還本（億）',fmt:r=>r.p?fmt(r.p):'—'},
+    {k:'i',label:'付息（億）',fmt:r=>fmt(r.i,4)},
+    {k:'sum',label:'合計（億）',fmt:r=>fmt(r.sum)},
+  ],debtItemRows(m),S.sortDI);
+  // 各年度
+  const ys=debtYears(D), pickY=y=>{ S2.range=String(y); renderDebt(); el('debtRange').closest('.card').scrollIntoView({block:'start'}); el('debtRange').focus({preventScroll:true}); };
+  stackChart(el('debtYearChart'), ys.map(o=>({key:o.y, name:`${o.y} 年（民國 ${rocYear(o.y)} 年）`, p:o.p, i:o.i, label:String(o.y), sel:String(o.y)===S2.range})), {h:250, lab:40, pick:pickY});
+  const yt=debtSum(ys);
+  el('debtYearTable').innerHTML=`<thead><tr><th class="l">年度</th><th>還本</th><th>付息</th><th>合計</th><th>到期期數</th></tr></thead><tbody>`
+    + ys.map(o=>`<tr data-y="${o.y}" tabindex="0" role="button" aria-pressed="${String(o.y)===S2.range}" aria-label="檢視 ${o.y} 年逐月金額"${String(o.y)===S2.range?' class="sel"':''}><td class="l">${o.y} 年（民國 ${rocYear(o.y)} 年）</td><td>${fmt(o.p)}</td><td>${fmt(o.i)}</td><td>${fmt(o.p+o.i)}</td><td>${o.np||'—'}</td></tr>`).join('')
+    + `<tr class="total"><td class="l">合計</td><td>${fmt(yt.p)}</td><td>${fmt(yt.i)}</td><td>${fmt(yt.p+yt.i)}</td><td>${ys.reduce((a,o)=>a+o.np,0)||'—'}</td></tr></tbody>`;
+  pickRows(el('debtYearTable'),'data-y',pickY);
+  // 未到期清單
+  const w=D.live.reduce((a,b)=>a+b.yi,0);
+  el('debtBondSub').innerHTML=`截至 ${D.today}，共 <b>${D.live.length}</b> 期${tag}、餘額 <b>${fmt(bal)}</b> 億元，加權平均票面利率 ${bal?pct(w/bal*100):'—'}。點欄名可排序。`;
+  sortableTable(el('debtBondTable'),[
+    {k:'p',label:'期別',l:1,asc:1,fmt:r=>esc(r.p)},
+    {k:'c',label:'券號',l:1,asc:1,fmt:r=>esc(r.c)},
+    {k:'cls',label:'類別',l:1,asc:1,fmt:r=>r.cls},
+    {k:'t',label:'年期',asc:1,fmt:r=>r.t+' 年'},
+    {k:'cpn',label:'票面利率',fmt:r=>pct(r.cpn)},
+    {k:'iss',label:'發行日',l:1,fmt:r=>r.iss},
+    {k:'mat',label:'到期日',l:1,asc:1,fmt:r=>r.mat},
+    {k:'rem',label:'剩餘年限',asc:1,fmt:r=>fmt(r.rem)},
+    {k:'bal',label:'餘額（億）',fmt:r=>fmt(r.bal)},
+    {k:'n',label:'增額次數',fmt:r=>r.n||'—'},
+    {k:'yi',label:'每年付息（億）',fmt:r=>fmt(r.yi,4)},
+    {k:'next',label:'下次付息日',l:1,asc:1,fmt:r=>r.next},
+  ],D.live,S.sortDB);
 }
 
 /* ---------------- 可排序表格 ---------------- */
@@ -2162,6 +2431,7 @@ function toCSV(head, rows){
 }
 const mktName = mask => mask===3?'處所＋等殖':MK[mask===1?0:1];
 const n4 = v => v==null || !Number.isFinite(+v) ? '' : +(+v).toFixed(4);   // 匯出用：去掉浮點雜訊
+const n6 = v => +(+v).toFixed(6);
 const stamp = () => (M.end||'').replace(/-/g,'');
 function exportCSV(kind){
   const winTag = `回溯${S.win}日`;
@@ -2173,6 +2443,24 @@ function exportCSV(kind){
       dailyRows().map(r=>[d,r.B.c,r.B.n,r.o.rem,r.o.dur,n4(r.o.face),n4(r.o.amt),n4(r.o.p),n4(r.o.y),n4(r.o.ylo),n4(r.o.yhi),
         r.dy==null?'':+r.dy.toFixed(2), r.gap==null?'':r.gap, r.sp==null?'':+r.sp.toFixed(2),
         r.mkt, r.o.otc, bondDays[r.o.bi], kindName(r.o.bi,S.date)])));
+  } else if(kind.startsWith('debt')){
+    if(!DEBT.bonds.length) return;
+    if(debtShown!==taipeiToday()) renderDebt();           // 頁面開著跨日時，先讓畫面與匯出一致
+    const D=debtModel(), cls={all:'全部','1':'甲類','2':'乙類'}[S.debt.cls], day=D.today.replace(/-/g,'')+(debtFlaws()?'_資料待查證':'');   // 單獨轉傳檔案時也看得出來
+    if(kind==='debtMonth'){
+      const ms=debtMonths(D), name=S.debt.range==='next'?'未來12個月':S.debt.range+'年';
+      download(`公債_按月還本付息_${name}_${cls}_${day}.csv`, toCSV(['月份','還本(億)','付息(億)','合計(億)','到期期數','付息期數','狀態'],
+        ms.map(m=>[m.ym,n4(m.p),n4(m.i),n4(m.p+m.i),m.np,m.ni,debtStatus(D,m.ym)||'預定'])));
+    } else if(kind==='debtItems'){
+      download(`公債_還本付息明細_${S.debt.ym}_${cls}_${day}.csv`, toCSV(['付款日(名目)','星期','期別','券號','類別','年期','票面利率(%)','還本(億)','付息(億)','合計(億)'],
+        debtItemRows(D.month(S.debt.ym)).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0).map(r=>[r.d,'週'+dowOf(r.d),r.period,r.code,r.cls,r.t,r.cpn,n6(r.p),n6(r.i),n6(r.sum)])));
+    } else if(kind==='debtYear'){
+      download(`公債_各年度還本付息_${cls}_${day}.csv`, toCSV(['年度','民國年度','還本(億)','付息(億)','合計(億)','到期期數'],
+        debtYears(D).map(o=>[o.y,rocYear(o.y),n4(o.p),n4(o.i),n4(o.p+o.i),o.np])));
+    } else {
+      download(`公債_未到期清單_${cls}_${day}.csv`, toCSV(['期別','券號','類別','年期','票面利率(%)','發行日','到期日','剩餘年限','餘額(億)','增額次數','每年付息(億)','下次付息日'],
+        D.live.slice().sort((a,b)=>a.mat<b.mat?-1:a.mat>b.mat?1:0).map(r=>[r.p,r.c,r.cls,r.t,r.cpn,r.iss,r.mat,+r.rem.toFixed(2),n6(r.bal),r.n,n6(r.yi),r.next])));
+    }
   } else if(kind==='curve'){
     const d=DATES[S.date], nodes=windowNodes(S.date);
     download(`公債_曲線節點_${d}_${winTag}.csv`, toCSV(
@@ -2767,6 +3055,7 @@ function render(){
   else if(S.tab==='bond'){ bondOptions(document.getElementById('bSearch').value); renderBond(); }
   else if(S.tab==='cold') renderCold();
   else if(S.tab==='week') renderWeek();
+  else if(S.tab==='debt') renderDebt();
   else if(S.tab==='info') renderInfo();
 }
 /* ── 日期按鈕 ＋ 小月曆 ─────────────────────────────────
@@ -2871,7 +3160,7 @@ function loadData(payload){
     `${M.start} ～ ${M.end}｜${M.nDays} 個有成交交易日｜${M.nBonds} 檔券｜總成交面額 ${fmt(M.totFace,0)} 億元`
     + `｜來源 ${esc(M.src||'—')}｜${M.imported?'載入於':'產生於'} ${esc(M.generated||'—')}｜程式 ${APP_VERSION}`
     + (M.imported?' ｜<span class="chip">瀏覽器匯入</span>':'')
-    + (M.checkFail?' ｜<span class="chip cold">來源檢核有異常</span>':'');
+    + (M.checkFail || (ADMIN && debtFlaws()) ?' ｜<span class="chip cold">來源檢核有異常</span>':'');
   DATE_IDX = new Map(DATES.map((d,i)=>[d,i]));
   buildWeeks(); S.week = defaultWeek();
   rebuild();                 // 先算出 byDate，日期按鈕與月曆的「無成交」標記才會正確
@@ -2918,6 +3207,8 @@ function init(){
   document.getElementById('wPrint').onclick=()=>{ enterPrint(); print(); };
   addEventListener('beforeprint', enterPrint);
   addEventListener('afterprint', exitPrint);
+  document.getElementById('debtRange').onchange=e=>{ S.debt.range=e.target.value; renderDebt(); };
+  document.querySelectorAll('#debtCls [data-cls]').forEach(b=>b.onclick=()=>{ S.debt.cls=b.dataset.cls; renderDebt(); });
   document.getElementById('bPick').onchange=e=>{S.bond=+e.target.value; renderBond();};
   document.getElementById('bSearch').oninput=e=>{bondOptions(e.target.value); renderBond();};
   document.getElementById('hmSort').onchange=e=>{S.hmSort=e.target.value; heatmap(document.getElementById('hmChart'));};
@@ -2978,6 +3269,9 @@ function init(){
     addEventListener('drop',e=>{ e.preventDefault(); drop.classList.remove('on');
       const f=e.dataTransfer.files[0]; if(f){ setTab('io'); importFile(f); } });
   }
+  // 頁面一直開著跨日時，回到畫面就換成新的一天（發行、到期、本月都可能不同）
+  const newDay=()=>{ if(!document.hidden && S.tab==='debt' && debtShown!==taipeiToday()) renderDebt(); };
+  document.addEventListener('visibilitychange',newDay); setInterval(newDay,60000);
   addEventListener('keydown',e=>{
     if(S.tab!=='daily' || CAL.open) return;
     if(e.metaKey||e.ctrlKey||e.altKey) return;
